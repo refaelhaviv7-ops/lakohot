@@ -115,7 +115,7 @@ li b{font-weight:500}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 @media(min-width:760px){#work.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#pic img{max-height:560px}}
 </style>
-<script>const APP={owner:'אני',version:'2'};</script></head><body>
+<script>const APP={owner:'אני',version:'3'};</script></head><body>
 <header><h1>מעקב לקוחות ומסירות</h1><button id="t-chat" type="button" hidden>עוזר AI</button></header>
 <main>
 <section id="inst" hidden><h2>עוד צעד אחד, פעם אחת</h2><p>מוסיפים את האפליקציה למסך הבית, ומשם הלקוחות נשמרים בטלפון שלך.</p>
@@ -417,13 +417,14 @@ function scan(sheets,brands){const T=[];sheets.forEach((s,si)=>{const sm=monthIn
   return{sheets:names,groups:G}}
 
 /* ---------- rows ---------- */
+const SURE=['ליפ','אלפא']; /* short names the owner confirmed, no need to ask */
 const STATUS=['בוטל','יימסר','לבדוק','ממתין'];
 /* o: {brands, brand:{raw:choice}, kind:{}, order:{}, me, years:{table index}, late:'inv'|'note', today:[y,m,d]} ; answers missing from o come back in q */
 function noted(c,ctx,ck,day){const v=txt(c),s=STATUS.find(s=>flat(s)==flat(v));if(!v)return null;if(s)return{v:s};const said=/^נמסר/.test(v),rest=v.replace(/^נמסר(ה)?\s*(ב-?|ל)?\s*/,'').trim();
   let x=null;if(/^\d{1,2}\.1$/.test(rest)&&typeof c=='number')return{odd:1}; /* 5.1 in a number cell may have been 5.10 */
   if(DAY.test(rest)||c?.d)x=day(c?.d?c:rest,ctx);else if(said){const w=norm(rest),i=MON.findIndex(m=>new RegExp(`(^| )ב?${m}( |$)`).test(w)),d=w.match(/^(\d{1,2}) /);if(i<0)return{odd:1};if(d)x=day(`${d[1]}.${i+1}`,ctx);else{const u=ck&&STORE.due(MON[i],ck);return u?{v:MON[i],k:u.key}:{odd:1}}}else return null;
-  return x?.k?{v:x.s,k:x.k}:{odd:1}}
-function build(scan,o){const R=[],ask=[],q={brand:{},kind:{},order:{},by:{},year:[],late:0,notes:0,noteEx:[],twice:0},info={phone:0,noteOdd:0,skipped:0,noBrand:0,noDate:0,moved:0,odd:0,sum:0},[ty,tm,td]=o.today,now=ty*100+tm,on=new Set(scan.sheets.filter(s=>s.on).map(s=>s.i));let tn=0;
+  return x?.k?{v:x.s,k:x.k,day:x.k*100+x.d}:{odd:1}}
+function build(scan,o){const R=[],ask=[],q={brand:{},kind:{},order:{},by:{},year:[],late:0,twice:0},info={phone:0,noteOdd:0,noteIn:0,noteLate:0,noteCol:0,skipped:0,noBrand:0,noDate:0,moved:0,odd:0,sum:0},[ty,tm,td]=o.today,now=ty*100+tm,on=new Set(scan.sheets.filter(s=>s.on).map(s=>s.i));let tn=0;
   for(const g of scan.groups){const m=g.map,A=g.tables.filter(t=>on.has(t.si)),at=(r,f)=>m[f]==null?null:r.c[m[f]];
     /* day first, unless this file clearly writes the month first */
     let dm=0,md=0;for(const t of A)for(const r of t.rows)for(const f of['date','inv','dlv']){const p=parts(at(r,f),true);if(p&&!p.sure){if(p.a>12&&p.b<=12)dm++;if(p.b>12&&p.a<=12)md++}}const us=md>0&&!dm,mixed=md>0&&dm>0;
@@ -437,15 +438,17 @@ function build(scan,o){const R=[],ask=[],q={brand:{},kind:{},order:{},by:{},year
         let tel=phone;if(!num&&phone){num=phone;tel='';if(!/^[1-9]\d{6}$/.test(phone))info.phone++} /* no customer number in the file: the phone identifies the customer, as the app itself suggests */
         if(/^(סה ?כ|סך הכל|סיכום|ממוצע|total)( |$)/.test(norm(name).replace(/^סה כ/,'סהכ'))||/^(סה"?כ|סיכום|סך הכל)/.test(txt(r.c.find(c=>txt(c))))){info.sum++;continue}
         const any=name||num||raw('brand')&&(raw('date')||raw('kind')||raw('order'))||raw('phone');if(!any){if(Object.keys(m).some(f=>f!='by'&&raw(f)))info.skipped++;continue}
-        const note=[clean(at(r,'notes'))],src=`${t.sheet}, שורה ${r.n}`,b0=raw('brand');let brand='';if(b0&&!/^[-–]+$/.test(b0)){brand=brandOf(b0,o.brands);if(brand==null){q.brand[b0]=(q.brand[b0]||0)+1;brand=o.brand[b0]??b0}else if(flat(b0)!=flat(brand)){(q.alias??={})[b0]=brand;if(o.brand[b0]!=null)brand=o.brand[b0]}}
+        const note=[clean(at(r,'notes'))],src=`${t.sheet}, שורה ${r.n}`,b0=raw('brand');let brand='';if(b0&&!/^[-–]+$/.test(b0)){brand=brandOf(b0,o.brands);if(brand==null){q.brand[b0]=(q.brand[b0]||0)+1;brand=o.brand[b0]??b0}else if(flat(b0)!=flat(brand)&&!SURE.includes(flat(b0))){(q.alias??={})[b0]=brand;if(o.brand[b0]!=null)brand=o.brand[b0]}}
         let kind=KIND(raw('kind'));if(kind==null){const v=raw('kind');q.kind[v]=(q.kind[v]||0)+1;kind=o.kind[v]||'';if(!kind)note.push('תואם / מזדמן: '+v)}
         let ord=ORDER(at(r,'order'));if(ord==null){const v=raw('order');if(parts(at(r,'order'),true)){ord='✅ הזמין';note.push('הזמנה '+v)}else{q.order[v]=(q.order[v]||0)+1;ord=o.order[v]||'';if(!ord)note.push('הזמנה: '+v)}}
         /* until November 26 the delivery counts, from December 26 the invoice */
         const val=f=>{const c=at(r,f),v=txt(c);if(!v||/^[-–]+$/.test(v))return null;const x=day(c,ctx);if(x?.k)return{v:x.s,k:x.k};const s=STATUS.find(s=>flat(s)==flat(v));if(s)return{v:s};const u=!x&&STORE.due(v,ck||now);return{v,k:u?u.key:0,odd:!u}};
         let I=val('inv'),D=val('dlv'),inv='';if(D?.k&&D.k<CUT)inv=D.v;else if(I){inv=I.v;if(D?.k)note.push('מסירה '+D.v);if(I.odd)info.odd++}else if(D){if(D.k>=CUT){q.late++;if(o.late=='inv')inv=D.v;else note.push('מסירה '+D.v)}else{inv=D.v;if(D.odd)info.odd++}}
         if(tel&&tel!=num&&!note[0].includes(tel))note.push('טלפון '+tel);
-        /* a delivery written in the notes, "נמסר ב23.4" or just 17.5: never moved without asking */
-        if(!inv)for(const c of[at(r,'notes'),...g.extra.map(i=>r.c[i])]){const d=noted(c,ctx,ck,day);if(!d)continue;if(d.odd){info.noteOdd++;break}if(d.k&&d.k>=CUT)break;q.notes++;if(q.noteEx.length<3&&!q.noteEx.includes(txt(c)))q.noteEx.push(txt(c));if(o.notes=='inv')inv=d.v;break}
+        /* a file with no delivery column keeps the delivery in the notes, "נמסר ב23.4" or just 17.5: confirmed by the owner, 27.12.26. Where there is such a column it decides, and the notes stay notes */
+        const ride=day(at(r,'date'),ctx);
+        if(!inv)for(const c of[at(r,'notes'),...g.extra.filter(i=>!g.cols.find(c=>c.i==i)?.named).map(i=>r.c[i])]){const d=noted(c,ctx,ck,day);if(!d)continue;
+          if(d.odd||d.day&&ride?.k&&d.day<ride.k*100+ride.d)info.noteOdd++;else if(m.inv!=null||m.dlv!=null){if(d.k)info.noteCol++}else if(d.k>=CUT)info.noteLate++;else{inv=d.v;if(d.k)info.noteIn++}break}
         for(const i of[...g.extra].sort((a,b)=>!!g.cols.find(c=>c.i==a)?.named-!!g.cols.find(c=>c.i==b)?.named)){const v=clean(r.c[i]),c=g.cols.find(c=>c.i==i);if(v)note.push(c?.named?`${c.head}: ${v}`:v)}
         let by=clean(at(r,'by'));if(by){q.by[by]=(q.by[by]||0)+1;if(by==o.me)by=APP.owner}
         const row=['',name,/^[1-9]\d{0,14}$/.test(num)?Number(num):num,brand,clean(at(r,'rep')),kind,ord,inv,note.filter(Boolean).join(' | ').slice(0,2000),by],x=day(at(r,'date'),ctx),dt=raw('date'),e={row,src,si:t.si,k:ck};
@@ -989,7 +992,6 @@ function impFound(top){const{scan,o}=imp,A=[],B=[],lostAll=new Set(),b=impBuild(
   val('kind','תואם או מזדמן?',lists.kind);val('order','הזמין רכב?',lists.order);
   const by=Object.entries(q.by).sort((a,b)=>b[1]-a[1]);if(by.length){if(!o.me)need.push(1);A.push(impBox('איזה שם הוא שלך?',impP('בקובץ רשום מי ביצע כל נסיעה.'),pickSel([['','בחר'],...by.map(([n,c])=>[n,`${n} (${c})`]),['\u0000','השם שלי לא מופיע']],o.me,v=>{o.me=v;again()})))}
   if(q.late){if(!o.late)need.push(1);A.push(impBox('תאריכי מסירה מדצמבר 26 והלאה',impP(`יש ${q.late}. מדצמבר 26 נספר תאריך החשבונית ולא המסירה. האם אלה תאריכי חשבונית?`),pickSel([['','בחר'],['inv','כן, אלה תאריכי חשבונית'],['note','לא, לרשום רק בהערות']],o.late,v=>{o.late=v;again()})))}
-  if(q.notes){if(!o.notes)need.push(1);A.push(impBox('מסירות שכתובות בהערות',impP(`ב-${q.notes} הערות יש תאריך או סטטוס, למשל: ${q.noteEx.join(' / ')}. האם זו המסירה?`),pickSel([['','בחר'],['inv','כן, לרשום גם כמסירה'],['note','לא, להשאיר רק בהערות']],o.notes,v=>{o.notes=v;again()})))}
   if(q.twice)A.push(impBox('שורות שחוזרות פעמיים',impP(`${q.twice} שורות חוזרות על לקוח, תאריך ומותג שכבר מופיעים באותה לשונית.`),impCheck('לייבא כל אחת רק פעם אחת',o.once,v=>{o.once=v;again()})));
   A.push(...B);const f=el('div',null,{className:'row foot2'}),go=btn(need.length?'חסרות בחירות למעלה':'המשך',0,impReview);go.className='go';go.disabled=!!need.length||!(b.rows.length+b.ask.length);f.append(go,btn('ביטול',0,impClose));A.push(f);$('imph').textContent='מה מצאתי בקובץ';impShow(...A)}
 async function impReview(){const b=impBuild(),db=await STORE.read().catch(()=>null);if(!db)return;
@@ -999,7 +1001,7 @@ async function impReview(){const b=impBuild(),db=await STORE.read().catch(()=>nu
   const M={};for(const e of rows){const x=M[e.k]??={n:0,o:0,i:0};x.n++;if(e.row[6]=='✅ הזמין')x.o++;if(e.row[7])x.i++}
   if(rows.length){const t=el('table'),tr=(a,c='td')=>{const r=el('tr');r.append(...a.map(x=>el(c,x)));return r},h=el('thead'),y=el('tbody');h.append(tr(['חודש','לקוחות','הזמנות','מסירה / חשבונית'],'th'));y.append(...Object.keys(M).sort().map(k=>tr([IMP.tabOf(+k),M[k].n,M[k].o,M[k].i])));t.append(h,y);A.push(t)}
   if(rows.length){const d=el('details');d.append(el('summary','דוגמאות'),...rows.slice(0,5).map(e=>impP([e.row[0],e.row[1],e.row[2],e.row[3],e.row[4],e.row[5],e.row[6].replace(/[✅❌]\s*/gu,''),e.row[7]&&'מסירה/חשבונית '+e.row[7],e.row[8]].filter(Boolean).join(' · '),'ex')));A.push(d)}
-  const i=b.info,N=[i.noBrand&&`${i.noBrand} בלי מותג. הם ייכנסו, אבל לא ייספרו עד שתשלים מותג.`,i.phone&&`ל-${i.phone} אין מספר לקוח, ולכן הטלפון נרשם במקומו.`,i.noDate&&`${i.noDate} בלי תאריך ברור. הם ייכנסו לחודש של הלשונית.`,i.moved&&`${i.moved} עם תאריך של חודש אחר. הם נשארים בחודש של הלשונית.`,i.odd&&`ב-${i.odd} כתוב במסירה משהו שאינו תאריך. הוא נשמר כמו שהוא ולא נספר.`,i.noteOdd&&`ב-${i.noteOdd} הערות על מסירה התאריך לא ברור. הן נשארות בהערות.`,i.skipped&&`${i.skipped} שורות בלי פרטי לקוח דולגו.`].filter(Boolean);if(N.length){const u=el('ul',null,{className:'nt'});u.append(...N.map(x=>el('li',x)));A.push(impBox('כדאי לדעת',u))}
+  const i=b.info,N=[i.noBrand&&`${i.noBrand} בלי מותג. הם ייכנסו, אבל לא ייספרו עד שתשלים מותג.`,i.phone&&`ל-${i.phone} אין מספר לקוח, ולכן הטלפון נרשם במקומו.`,i.noDate&&`${i.noDate} בלי תאריך ברור. הם ייכנסו לחודש של הלשונית.`,i.moved&&`${i.moved} עם תאריך של חודש אחר. הם נשארים בחודש של הלשונית.`,i.odd&&`ב-${i.odd} כתוב במסירה משהו שאינו תאריך. הוא נשמר כמו שהוא ולא נספר.`,i.noteIn&&`ב-${i.noteIn} לקוחות תאריך המסירה נלקח מההערות.`,i.noteLate&&`ב-${i.noteLate} הערות יש מסירה מדצמבר 26 והלאה. היא נשארת בהערות, כי מדצמבר 26 נספר תאריך החשבונית.`,i.noteCol&&`ב-${i.noteCol} הערות יש תאריך, אבל עמודת המסירה ריקה. התאריך נשאר בהערות ולא נספר.`,i.noteOdd&&`ב-${i.noteOdd} הערות על מסירה התאריך לא ברור. הן נשארות בהערות.`,i.skipped&&`${i.skipped} שורות בלי פרטי לקוח דולגו.`].filter(Boolean);if(N.length){const u=el('ul',null,{className:'nt'});u.append(...N.map(x=>el('li',x)));A.push(impBox('כדאי לדעת',u))}
   const card=(e,extra)=>{const a=ok[e.id]??={on:false},c=el('div',null,{className:'ask1'});c.append(el('b',e.row[1]||String(e.row[2])||'בלי שם'),impP([e.row[2],e.row[3],e.src].filter(Boolean).join(' · ')),impP(e.why||extra,''));
     if(e.date){const l=el('label','תאריך הנסיעה'),n=el('input',null,{type:'date',value:a.date||'',max:today()});n.onchange=()=>{a.date=n.value;a.on=!!n.value;again()};l.append(n);c.append(l)}else c.append(impCheck('לייבא',a.on,v=>{a.on=v;again()}));return c};
   if(near.length){const all=near.every(e=>ok[e.id]?.on);A.push(impBox(`${nCust(near.length)} שכבר רשומים באותו חודש`,impP('הפרטים באפליקציה קצת שונים. מסמנים רק אם זו נסיעה נוספת.'),btn(all?'בטל סימון לכולם':'סמן את כולם',0,()=>{for(const e of near)(ok[e.id]??={}).on=!all;again()}),...near.slice(0,60).map(e=>card(e,`בקובץ: ${[e.row[0],e.row[3]].filter(Boolean).join(', ')||'בלי תאריך'}. באפליקציה: ${[e.old[0],e.old[3]].filter(Boolean).join(', ')}.`))))}
