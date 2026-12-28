@@ -35,6 +35,8 @@ nav #t-add svg{box-sizing:content-box;padding:6px 14px;margin-top:-4px;border-ra
 #gofind{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-bottom:12px;background:var(--bg);color:var(--soft);border-color:transparent;border-radius:14px;text-align:start}#gofind svg{width:20px;height:20px;flex:none}
 #people{margin-top:16px;display:grid;gap:10px}#people details{border:1px solid var(--line);border-radius:14px;padding:0 14px}#people summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;cursor:pointer;list-style:none}#people summary::-webkit-details-marker{display:none}
 #people summary b{font-size:18px;font-weight:600}#people .cnt{grid-row:span 2;text-align:center;line-height:1.1;font-size:13px;align-self:center}#people .cnt b{display:block;font-size:28px}#people details ul{margin:0;border-top:1px solid var(--line)}#people li:last-child{border:0}#people .same{border-style:dashed}#people summary .tag{justify-self:start;grid-column:1/-1;margin-top:4px}
+#pdfgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:8px;background:var(--bg);color:var(--ink);border-color:transparent;border-radius:14px;font-weight:500}#pdfgo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#kpi[hidden]+#pdfgo,#kpi:empty+#pdfgo{display:none}
+#pdfc .go{width:100%}#pdfc .big1{font-size:21px;font-weight:600}
 #mpick{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px;margin-bottom:14px}
 #v-month #hero{margin:-20px calc(-1*max(16px,calc((100vw - 1000px)/2))) 22px}
 #months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#months button{padding:8px 2px;font-size:15px}
@@ -115,7 +117,7 @@ li b{font-weight:500}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 @media(min-width:760px){#work.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#pic img{max-height:560px}}
 </style>
-<script>const APP={owner:'אני',version:'3'};</script></head><body>
+<script>const APP={owner:'אני',version:'4'};</script></head><body>
 <header><h1>מעקב לקוחות ומסירות</h1><button id="t-chat" type="button" hidden>עוזר AI</button></header>
 <main>
 <section id="inst" hidden><h2>עוד צעד אחד, פעם אחת</h2><p>מוסיפים את האפליקציה למסך הבית, ומשם הלקוחות נשמרים בטלפון שלך.</p>
@@ -137,7 +139,7 @@ li b{font-weight:500}
     <div class="step"><button id="mprev" type="button" aria-label="החודש הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="mopen" type="button" aria-expanded="false" aria-controls="mpick"><span id="mname"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button id="mnext" type="button" aria-label="החודש הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="refresh" type="button">רענן</button></div>
     <div id="mpick" hidden><div id="yrs"></div><div id="months"></div></div>
     <button id="gofind" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8"/></svg>חיפוש לקוח בכל הנסיעות</button>
-    <div class="kpi" id="kpi"></div></div>
+    <div class="kpi" id="kpi"></div><button id="pdfgo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span>דוח PDF</span></button></div>
   <p id="wait" class="soft"><i class="spin"></i> טוען את הנתונים</p>
   <div id="bk" class="msg" hidden><span>יש כאן לקוחות שעוד לא נשמרו בגיבוי. אם הטלפון יאבד, הם יאבדו איתו.</span><button id="bkgo2" type="button">שמור גיבוי</button></div>
   <div id="hello" hidden></div>
@@ -155,7 +157,8 @@ li b{font-weight:500}
   <div class="row"><div class="chips" id="years"></div><div class="chips" id="mets"></div></div>
   <div id="cbars" class="gap"></div>
   <p class="note" id="cnote"></p>
-  <table><thead><tr><th>חודש</th><th>לקוחות</th><th>הזמנות</th><th>המרה</th><th>מסירות / חשבוניות</th></tr></thead><tbody id="ctab"></tbody><tfoot id="cfoot"></tfoot></table>
+  <button id="pdfyr" type="button" class="gap">דוח PDF של השנה</button>
+  <table><thead><tr><th>חודש</th><th>לקוחות</th><th>הזמנות</th><th>המרה</th><th id="cdel"></th></tr></thead><tbody id="ctab"></tbody><tfoot id="cfoot"></tfoot></table>
 </section>
 <section id="v-find" hidden>
   <label for="fq">חיפוש לקוח בכל הנסיעות, מכל השנים</label><input id="fq" type="search" placeholder="שם, מספר לקוח או טלפון" autocomplete="off">
@@ -180,7 +183,7 @@ li b{font-weight:500}
     <div class="wide"><span class="lab">תואם / מזדמן</span><div class="seg" id="kind"></div></div>
     <div class="wide"><span class="lab">הזמין רכב?</span><div class="seg" id="order"></div></div>
     <div class="wide"><label for="by">מי ביצע את הנסיעה</label><select id="by"></select><p class="note" id="n-by"></p></div>
-    <div id="w-inv" class="wide"><label for="inv">תאריך חשבונית / מסירה</label><div class="row" style="flex-wrap:nowrap"><input id="inv" list="stats" placeholder="ריק אם אין"><button type="button" id="invtoday">היום</button></div><datalist id="stats"></datalist><p class="note">מדצמבר 26 עסקה נספרת לפי תאריך החשבונית.</p></div>
+    <div id="w-inv" class="wide"><label for="inv" id="invl">תאריך חשבונית</label><div class="row" style="flex-wrap:nowrap"><input id="inv" list="stats" placeholder="ריק אם אין"><button type="button" id="invtoday">היום</button></div><datalist id="stats"></datalist><p class="note">מדצמבר 26 עסקה נספרת לפי תאריך החשבונית.</p></div>
     <div class="wide"><label for="notes">הערות</label><textarea id="notes"></textarea><div class="row" id="w-tel" hidden><span class="soft" id="tel"></span><button type="button" id="addtel">הוסף טלפון להערות</button></div></div>
     <p class="wide soft" id="dest"></p>
     <div class="wide row foot"><button class="go" id="save" type="submit">שמור לקוח</button><button id="cancel" type="button">ביטול</button></div><div class="wide"><button id="del" type="button" hidden>מחק לקוח</button></div>
@@ -190,6 +193,7 @@ li b{font-weight:500}
 <nav role="tablist" aria-label="מסכים"><button id="t-month" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>חודש</button><button id="t-all" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>השוואה</button><button id="t-add" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>לקוח חדש</button><button id="t-find" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8"/></svg>חיפוש</button><button id="t-set" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5"/></svg>הגדרות</button></nav>
 <dialog id="imp" aria-labelledby="imph"><div class="dh"><h2 id="imph">ייבוא מקובץ</h2><button id="impx" type="button">סגור</button></div><div class="db" id="impc"></div></dialog>
 <dialog id="addm" aria-labelledby="addh"><div class="dh"><h2 id="addh">הוספת חודש</h2><button id="addx" type="button">סגור</button></div><div class="db" id="addc"></div></dialog>
+<dialog id="pdf" aria-labelledby="pdfh"><div class="dh"><h2 id="pdfh">דוח PDF</h2><button id="pdfx" type="button">סגור</button></div><div class="db" id="pdfc"></div></dialog>
 <dialog id="chat" aria-labelledby="chath"><div class="dh"><h2 id="chath">העוזר</h2><button id="cnew" type="button">שיחה חדשה</button><button id="cx" type="button">סגור</button></div>
 <div id="log" aria-live="polite"></div>
 <form id="cf" style="grid-template-columns:none"><textarea id="ci" aria-label="שאלה לעוזר" placeholder="מה תרצה לדעת או לעשות?" enterkeyhint="send"></textarea><button class="go" id="cs" type="submit">שלח</button></form></dialog>
@@ -329,6 +333,7 @@ return{tx,places:PLACES,api,summary,rows,due,MON,per,count,read:()=>tx(),
   file:async()=>{const db=await tx(),{v,months,lists}=db;return{n:count(db),saved:db.saved,text:HEAD+'\n'+JSON.stringify({v,at:new Date().toISOString(),months,lists})}},
   done:saved=>tx(db=>{db.saved=Math.max(0,(db.saved||0)-saved);db.backup=Date.now();return{}}),
   check,restore:d=>tx((db,s)=>{s.put(db,'before-restore');return{db:d}})}})();
+const APPED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 /* one-time import of an existing Excel / CSV file. Everything happens on the phone: the file is opened here and never sent anywhere.
    open(file) -> sheets of cells; scan(sheets) -> tables with a guessed column for every field; build(...) -> rows ready to keep, rows to ask about; plan(db, rows) -> what is new. */
 window.IMP=(()=>{
@@ -478,6 +483,9 @@ const undo=()=>STORE.tx(db=>{const l=db.last;if(!l)fail('אין ייבוא לב�
   delete db.last;db.saved=(db.saved||0)+1;return{n,kept}});
 return{open,scan,build,plan,commit,undo,FIELDS,txt,tabOf,parts}})();
 window.claude={use:async n=>n=='mcp'?{callTool:async(_,tool,{spreadsheetId,...i})=>{const f=STORE.api[tool];if(!f)throw{code:'blocked_by_policy'};return{payload:await f(i)}}}
+  :n=='downloads'?{save:async({filename,data})=>{const f=new File([data],filename,{type:data.type});
+    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return{status:'saved'}}catch(e){if(e?.name=='AbortError')throw{code:'declined'};if(APPED&&IOS)throw{code:'unavailable'}}}
+    const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return{status:'saved'}}}
   :n=='sample'?{limits:async()=>({images:{maxCount:10}}),json:(p,o)=>OCR.read(o.images[0],p.brands,o.signal)}:null};
 </script>
 <script>
@@ -615,6 +623,7 @@ async function check(){
   const tab=edit?d.tab:v.date?tabOf(v.date):'',look=tab||tabOf(today());
   $('dest').textContent=edit?'רק שדות ששינית ייכתבו.':!tab?'':tabs[tab]!=null?`יישמר ב${tab}.`:`האפליקציה שומרת לקוחות מ${order()[0]} ועד ${order().at(-1)}. בדוק את התאריך.`;
   
+  $('invl').textContent=look&&per(look)<cutoff?'תאריך חשבונית / מסירה':'תאריך חשבונית';
   const n=++seq;let hits=[];
   if(!edit&&v.num&&tabs[look]!=null)try{hits=(await month(look)).filter(r=>r.num.trim()==v.num)}catch{}
   if(n!=seq||cur!=d)return;dup(hits,look);$('save').textContent=edit?'שמור שינויים':hits.length?'שמור בכל זאת':'שמור לקוח';d.seen=hits.length}
@@ -741,7 +750,7 @@ async function monthView(){
   const t=M,n=++run;const yo=x=>String(per(x)).slice(0,4),pickM=x=>{M=x;yr='';flt=null;shown=40;monthView()},ty=yr||yo(t),ad=btn('+ חודש',0,()=>openAdd());ad.id='addb';ad.hidden=true;
   $('yrs').replaceChildren(...[...new Set(order().map(yo))].map(y=>btn(y,y==ty,()=>{yr=y;monthView()})),ad);
   $('months').replaceChildren(...order().filter(x=>yo(x)==ty).map(x=>Object.assign(btn(x.split(' ')[0],x==t,()=>{picking=false;pickM(x)}),{ariaLabel:x})));
-  const O=order(),at=O.indexOf(t);$('mname').textContent=t;$('mpick').hidden=!picking;$('mopen').setAttribute('aria-expanded',picking);for(const[id,d]of[['mprev',-1],['mnext',1]]){$(id).disabled=!O[at+d];$(id).onclick=()=>pickM(O[at+d])}
+  const O=order(),at=O.indexOf(t);$('mname').textContent=t;$('pdfgo').lastElementChild.textContent=`דוח PDF של ה${dealWord([per(t)])}`;$('mpick').hidden=!picking;$('mopen').setAttribute('aria-expanded',picking);for(const[id,d]of[['mprev',-1],['mnext',1]]){$(id).disabled=!O[at+d];$(id).onclick=()=>pickM(O[at+d])}
   if(!(cache[t]&&sums[t])){$('hello').hidden=true;$('kpi').hidden=false;$('wait').hidden=false;$('mbody').hidden=true;$('kpi').replaceChildren()}
   try{const[rows,s]=await Promise.all([month(t),summary(t)]);if(n!=run)return;data={t,rows,s,dup:dups(rows)}}catch(e){if(n!=run)return;$('wait').hidden=true;const b=btn('נסה שוב',0,()=>{$('msgs').replaceChildren();render()});return msg(say(e),1,[b])}
   $('wait').hidden=true;$('mbody').hidden=false;bkState();const{s,rows}=data,T=s.tot,dl=s.inv?'חשבוניות':'מסירות';
@@ -761,7 +770,7 @@ function sumView(){
   const it=(dim=='rep'?reps():dim=='by'?drivers(data.s,data.rows):data.s[dim]).filter(x=>x.n).sort((a,b)=>b.n-a.n);
   $('bars').replaceChildren(...(it.length?it.map(x=>bar(x.label||'ללא נציג',N(x.p),[el('b',x.p),` ${x.o} מתוך ${x.n}`],()=>{sub='cust';flt={k:dim,v:x.label};shown=40;monthView()})):[el('p','אין נתונים בחודש הזה.',{className:'soft'})]));
   const c=(k)=>data.rows.filter(TESTS[k]).length,go=(k,l)=>()=>{sub='cust';flt={k,l};shown=40;monthView()};
-  const T=[[c('open'),'הזמנות פתוחות, בלי תאריך מסירה או חשבונית','open'],[data.s.wait,'מסומנות יימסר, ממתין או לבדוק','wait'],[c('note'),'נספרות כהזמנה, אבל כתוב "בוטל" בהערות','note'],[data.dup.size,'שורות שנראות כפולות (אותו לקוח, מותג ותאריך)','dup'],[c('noKind'),'בלי סיווג תואם / מזדמן','noKind'],[c('noRep'),'בלי נציג','noRep'],[c('noBrand'),'בלי מותג, ולכן לא נספרות','noBrand']].filter(x=>x[0]);
+  const T=[[c('open'),`הזמנות פתוחות, בלי תאריך ${per(data.t)<cutoff?'מסירה או חשבונית':'חשבונית'}`,'open'],[data.s.wait,'מסומנות יימסר, ממתין או לבדוק','wait'],[c('note'),'נספרות כהזמנה, אבל כתוב "בוטל" בהערות','note'],[data.dup.size,'שורות שנראות כפולות (אותו לקוח, מותג ותאריך)','dup'],[c('noKind'),'בלי סיווג תואם / מזדמן','noKind'],[c('noRep'),'בלי נציג','noRep'],[c('noBrand'),'בלי מותג, ולכן לא נספרות','noBrand']].filter(x=>x[0]);
   $('todo').replaceChildren(...(T.length?T.map(([n,l,k])=>{const b=el('button',null,{type:'button'});b.append(el('span',l),el('b',n));b.onclick=go(k,l);return b}):[el('p','אין שורות שדורשות טיפול.',{className:'soft'})]))}
 function item(r,tab,f,head){const li=el('li'),b=el('button',null,{type:'button'}),m=[!r.brand&&'מותג',!r.rep&&'נציג',!r.kind&&'סיווג'].filter(Boolean);
   b.append(el('b',head||r.name||r.num),el('span',[tab&&(!toIso(r.date)||tabOf(toIso(r.date))!=tab)?tab:'',r.date].filter(Boolean).join(' · '),{className:'soft'}),el('span',(head?[r.rep,r.kind,r.by]:[r.brand,r.num,r.rep,r.kind,r.by]).filter(Boolean).join(' · '),{className:'soft'}),ordered(r)?el('span',invText(r),{className:'tag '+stat(r)}):el('span',m.length?'חסר '+m.join(', '):'',{className:'soft'}));
@@ -779,12 +788,12 @@ function rowsView(){const{rows,s,t}=data;$('ochips').hidden=sub!='ord';$('unflt'
 /* comparison */
 async function allView(){const n=++run;if(!cmp)$('cfind').textContent='טוען את כל החודשים';let c;try{c=await compare()}catch(e){$('cfind').textContent='';return msg(say(e),1)}if(n!=run)return;
   const ys=[...new Set(c.map(x=>String(per(x.t)).slice(0,4)))].filter(y=>c.some(x=>String(per(x.t)).startsWith(y)&&x.n));if(!year)year=ys.includes(today().slice(0,4))?today().slice(0,4):ys.at(-1);
-  const MET={p:'המרה',o:'הזמנות',n:'לקוחות',del:'מסירות / חשבוניות'},f=c.filter(x=>String(per(x.t)).startsWith(year)&&(x.n||x.del));
+  const MET={p:'המרה',o:'הזמנות',n:'לקוחות',del:dealWord(yearKeys(year),' / ')},f=c.filter(x=>String(per(x.t)).startsWith(year)&&(x.n||x.del));
   $('years').replaceChildren(...ys.map(y=>btn(y,y==year,()=>{year=y;allView()})));$('mets').replaceChildren(...Object.entries(MET).map(([k,l])=>btn(l,k==met,()=>{met=k;allView()})));
   const sum=k=>f.reduce((a,x)=>a+x[k],0),tn=sum('n'),to=sum('o'),tp=tn?(100*to/tn).toFixed(1)+'%':'0%',mx=Math.max(1,...f.map(x=>N(x[met])));
-  $('cfind').textContent=`${year}: ${to} הזמנות מתוך ${tn} לקוחות, ${tp}`;const go=x=>()=>{M=x.t;yr='';view='month';sub=met=='del'?'inv':met=='n'?'cust':met=='o'?'ord':'sum';flt=null;shown=40;render();scrollTo(0,0)};
+  $('cdel').textContent=MET.del;$('cfind').textContent=`${year}: ${to} הזמנות מתוך ${tn} לקוחות, ${tp}`;const go=x=>()=>{M=x.t;yr='';view='month';sub=met=='del'?'inv':met=='n'?'cust':met=='o'?'ord':'sum';flt=null;shown=40;render();scrollTo(0,0)};
   $('cbars').replaceChildren(...f.map(x=>bar(x.t,100*N(x[met])/mx,[el('b',x[met]),met=='p'?` ${x.o} מתוך ${x.n}`:met=='del'?(x.inv?' חשבוניות':' מסירות'):''],go(x))));
-  $('cnote').textContent=(met=='del'?`עד ${tabOf(`${Math.floor((cutoff-1)/100)}-${two((cutoff-1)%100||12)}-01`)} נספרות מסירות, ואחר כך חשבוניות. `:'')+'לחיצה על חודש פותחת אותו.';
+  $('cnote').textContent=(met=='del'&&yearKeys(year).some(k=>k<cutoff)&&yearKeys(year).some(k=>k>=cutoff)?`עד ${tabOf(`${Math.floor((cutoff-1)/100)}-${two((cutoff-1)%100||12)}-01`)} נספרות מסירות, ואחר כך חשבוניות. `:'')+'לחיצה על חודש פותחת אותו.';
   const row=a=>{const tr=el('tr');tr.append(...a.map(x=>el('td',x)));return tr};$('ctab').replaceChildren(...f.map(x=>row([x.t,x.n,x.o,x.p,x.del])));$('cfoot').replaceChildren(row(['סה"כ',tn,to,tp,sum('del')]))}
 
 /* search every ride in the sheet, grouped by customer. Same number = same customer; same name with another number, or none, is shown beside it and never added to the count */
@@ -897,7 +906,7 @@ function clip(d){const pic=f=>f&&/^image\//.test(f.type),f=[...(d?.files||[])].f
 const NOPIC='אין תמונה בהעתקה האחרונה. בוואטסאפ פותחים את התמונה עצמה, מעתיקים אותה, וחוזרים להדביק כאן.';
 function pasted(f){const p=$('paste');p.blur();p.replaceChildren();if(!$('reading').hidden)return msg('עוד קורא את התמונה הקודמת. חכה רגע והדבק שוב.',1);if(view!='add')go('add');if(!cur)read(f)}
 addEventListener('paste',e=>{const at=e.target,box=$('paste').contains(at),f=clip(e.clipboardData);
-  if(f.length){if(cur||$('chat').open||$('addm').open)return;e.preventDefault();return pasted(f)}
+  if(f.length){if(cur||$('chat').open||$('addm').open||$('pdf').open)return;e.preventDefault();return pasted(f)}
   if(!box)return;
   /* some versions hand over the picture only as an inserted <img>; let that happen and pick it up on input */
   if(!/<img/i.test(e.clipboardData?.getData('text/html')||'')&&(e.clipboardData?.getData('text/plain')||'')){e.preventDefault();$('paste').blur();msg(NOPIC,1)}});
@@ -936,6 +945,82 @@ $('cx').onclick=()=>$('chat').close();$('addx').onclick=()=>$('addm').close();
 $('cnew').onclick=()=>{bctl?.abort();bctl=null;$('cs').textContent='שלח';talk=[];drawChat();$('ci').focus()};
 $('cf').onsubmit=e=>{e.preventDefault();if(bctl)bctl.abort();else ask($('ci').value)};
 $('ci').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!bctl)ask($('ci').value)}};
+
+/* PDF report of invoices and deliveries. Which deals count, and in which month, comes only from each month's own list in the summary (K68:O167); the ride row adds brand and rep */
+/* before the cutoff a deal is a delivery, from it on only an invoice; words follow the period on screen */
+const dealWord=(ks,sep=' ו',one=0)=>{const w=[ks.some(k=>k<cutoff)&&DEAL(false)[one?0:1],ks.some(k=>k>=cutoff)&&DEAL(true)[one?0:1]].filter(Boolean);return w.join(w.length>1?sep:'')};
+const yearKeys=y=>order().map(per).filter(k=>String(k).startsWith(y));
+const DEAL=inv=>inv?['חשבונית','חשבוניות']:['מסירה','מסירות'],howMany=(n,inv)=>n==1?DEAL(inv)[0]+' אחת':`${n} ${DEAL(inv)[1]}`;
+const dayKey=x=>{const i=toIso(x);return i||S(x).trim()};
+async function report(tabsIn,note){
+  const all=(await compare()).filter(x=>tabsIn.includes(x.t)&&x.del),out=[];
+  let done=0;const each=async(a,f)=>{const q=[...a],w=async()=>{for(let x;x=q.shift();){await f(x);note?.(++done)}};await Promise.all([w(),w(),w(),w()])};
+  await each(all,x=>summary(x.t));
+  await each(new Set(all.flatMap(x=>sums[x.t].list.map(y=>y.tab)).filter(t=>tabs[t]!=null)),t=>month(t));
+  const taken=new Set();
+  for(const{t}of all){const s=sums[t];out.push({t,inv:s.inv,del:s.del,prev:s.prev,rows:s.list.map(x=>{
+    const c=(cache[x.tab]||[]).filter(r=>r.name.trim()==x.name&&r.num.trim()==x.num&&!taken.has(r)),e=c.filter(r=>dayKey(r.inv)==dayKey(x.date)),r=e[0]||(c.length==1?c[0]:null);if(r)taken.add(r);
+    return{...x,brand:r?.brand.trim()||'',rep:r?.rep.trim()||''}})})}
+  return out}
+const PW=1654,PH=2339,PM=110; /* A4 at 200 dpi */
+/* pages are drawn on a canvas, so Hebrew, numbers and names come out exactly as the phone shows them */
+async function reportPdf(R,title,label){
+  await Promise.all([400,500,600].map(w=>document.fonts.load(`${w} 30px Rubik`,'אב12').catch(()=>{})));
+  const c=el('canvas',null,{width:PW,height:PH}),g=c.getContext('2d',{alpha:false}),pages=[],rows=R.reduce((a,m)=>a+m.rows.length,0);if(!g)throw fail('לא הצלחתי להכין את הדוח במכשיר הזה.');
+  const INK='#10223a',SOFT='#53647a',right=PW-PM,W=PW-2*PM,H=54;let y=0;
+  const font=(z,w=400)=>g.font=`${w} ${z}px Rubik, Arial, sans-serif`;
+  const text=(s,x,yy,z,w=400,color=INK,max=1e4,align='right')=>{s=S(s).replace(/\s+/g,' ');g.fillStyle=color;g.textAlign=align;let k=z;font(k,w);while(g.measureText(s).width>max&&k>z*.72)font(--k,w);if(g.measureText(s).width>max){while(s&&g.measureText(s+'…').width>max)s=s.slice(0,-1);s+='…'}g.fillText(s,x,yy)};
+  const COL=[['',60],['date',200],['לקוח',370],['מספר לקוח',210],['מותג',210],['נציג',210],['חודש הנסיעה',0]];COL.at(-1)[1]=W-COL.reduce((a,x)=>a+x[1],0);
+  const start=()=>{g.direction='rtl';g.textBaseline='middle';g.fillStyle='#fff';g.fillRect(0,0,PW,PH);y=PM};
+  const close=async()=>{text(`${title}, ${label}`,right,PH-64,22,400,SOFT);text(`עמוד ${pages.length+1}`,PM,PH-64,22,400,SOFT,400,'left');pages.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.88)))};
+  const heads=inv=>{g.fillStyle='#e8f5fd';g.fillRect(PM,y,W,H);let x=right;for(const[h,w]of COL){if(h)text(h=='date'?`תאריך ${DEAL(inv)[0]}`:h,x-10,y+H/2,23,500,SOFT,w-16);x-=w}y+=H};
+  const month1=(m,more)=>{text(m.t+(more?' (המשך)':''),right,y+30,36,600);text(more?'':howMany(m.del,m.inv)+(m.prev?`, ${m.prev} מנסיעות קודמות`:''),PM,y+30,25,500,SOFT,900,'left');y+=68;heads(m.inv)};
+  start();
+  g.fillStyle='#4fb3e8';g.fillRect(0,0,PW,250);text(title,right,100,62,600,INK,1000);text(label,right,180,38,500,INK,1000);text(`הופק ב-${toSheet(today())}`,PM,180,26,400,INK,400,'left');y=310;
+  const n=k=>R.filter(m=>m.inv==k).reduce((a,m)=>a+m.del,0),sum=[[true,n(true)],[false,n(false)]].filter(x=>x[1]);
+  sum.forEach(([k,v],i)=>{const x=right-i*380;text(v,x,y+34,76,600);text(DEAL(k)[v==1?0:1],x,y+96,28,500,SOFT)});y+=150;
+  const B={};for(const m of R)for(const r of m.rows)B[r.brand||'לא ידוע']=(B[r.brand||'לא ידוע']||0)+1;
+  const notes=['לפי מותג: '+Object.entries(B).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join('  |  ')];
+  if(sum.length>1)notes.push(`עד ${keyTab(step(cutoff,-1))} נספרות מסירות, ומ${keyTab(cutoff)} חשבוניות.`);
+  const cut1=R.filter(m=>m.rows.length!=m.del);if(cut1.length)notes.push(`הפירוט חלקי ב${cut1.map(m=>`${m.t} (${m.rows.length} מתוך ${m.del})`).join(', ')}.`);
+  for(const q of notes){let line='';font(27);for(const w of q.split(' ')){if(g.measureText(line+' '+w).width>W&&line){text(line,right,y,27);y+=40;line=w;font(27)}else line+=(line?' ':'')+w}text(line,right,y,27);y+=44}y+=26;
+  const low=PH-120;
+  for(const m of R){if(y+68+H*3>low){await close();start()}month1(m);let i=0;
+    for(const r of m.rows){const h=r.as?82:H;if(y+h>low){await close();start();month1(m,true)}
+      let x=right;const v=[++i,r.date,r.name||'בלי שם',r.num,r.brand,r.rep,r.tab],mid=y+(r.as?28:h/2);
+      COL.forEach(([,w],k)=>{text(v[k]||'-',x-10,mid,k?26:22,k==2?500:400,k?INK:SOFT,w-18);if(k==2&&r.as)text(`על שם: ${r.as}`,x-10,y+60,21,400,SOFT,w-18);x-=w});
+      y+=h;g.fillStyle='#d5dfe9';g.fillRect(PM,y-1,W,2)}
+    y+=50}
+  await close();c.width=c.height=0;if(pages.some(p=>!p))throw fail('הדוח גדול מדי למכשיר. אפשר לבחור תקופה קצרה יותר.');
+  return{blob:await pdfOf(pages,`${title} ${label}`),pages:pages.length,rows}}
+/* the smallest PDF that holds one JPEG per page */
+async function pdfOf(jpgs,title){
+  const parts=[],at=[],enc=new TextEncoder();let len=0;const put=x=>{const b=typeof x=='string'?enc.encode(x):x;parts.push(b);len+=b.length},obj=(n,...x)=>{at[n]=len;put(`${n} 0 obj\n`);x.forEach(put);put('\nendobj\n')};
+  const hex='FEFF'+[...Array(title.length).keys()].map(i=>title.charCodeAt(i).toString(16).padStart(4,'0')).join(''),P=i=>4+i*3;
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,'<</Type/Catalog/Pages 2 0 R/Lang(he)/ViewerPreferences<</Direction/R2L/DisplayDocTitle true>>>>');obj(2,`<</Type/Pages/Count ${jpgs.length}/Kids[${jpgs.map((_,i)=>P(i)+' 0 R').join(' ')}]>>`);obj(3,`<</Title<${hex}>>>`);
+  for(const[i,j]of jpgs.entries()){const b=new Uint8Array(await j.arrayBuffer()),s='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    obj(P(i),`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${P(i)+2} 0 R>>>>/Contents ${P(i)+1} 0 R>>`);obj(P(i)+1,`<</Length ${s.length}>>\nstream\n${s}\nendstream`);
+    obj(P(i)+2,`<</Type/XObject/Subtype/Image/Width ${PW}/Height ${PH}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>\nstream\n`,b,'\nendstream')}
+  const x=len,n=at.length;put(`xref\n0 ${n}\n0000000000 65535 f \n`);for(let i=1;i<n;i++)put(String(at[i]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<</Size ${n}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+let pdfRun=0;
+const SAVE_ERR={declined:'הדוח לא נשמר. אפשר ללחוץ שוב.',rate_limited:'יש כבר חלון שמירה פתוח, או שהיו יותר מדי ניסיונות. חכה רגע ונסה שוב.',host_unavailable:'האפליקציה הזו לא יכולה לשמור קבצים. אפשר לפתוח את הדף בדפדפן ולשמור משם.'};
+function openPdf(kind){
+  if(!ready)return msg('הנתונים עוד נטענים. נסה שוב בעוד רגע.',1);
+  fresh();const y=kind=='year'?year:String(per(M)).slice(0,4),K=[['month',M],['year',y],['all','כל התקופה']],saver=claude.use('downloads').catch(()=>null);
+  const draw=async k=>{const n=++pdfRun,words=dealWord(k=='month'?[per(M)]:k=='year'?yearKeys(y):order().map(per)),ch=el('div',null,{className:'chips'}),big=el('p','מכין את הדוח',{className:'big1'}),sm=el('p','',{className:'soft'}),b=el('button','שמור או שלח PDF',{type:'button',className:'go',disabled:true}),live=()=>n==pdfRun;
+    $('pdfh').textContent=`דוח ${words}`;big.setAttribute('role','status');ch.append(...K.map(([x,l])=>btn(l,x==k,()=>draw(x))));$('pdfc').replaceChildren(ch,big,sm,b,el('p','הדוח כולל שמות ומספרי לקוחות. כדאי לשים לב למי שולחים אותו.',{className:'note'}));
+    try{const ts=order().filter(t=>k=='all'||(k=='month'?t==M:String(per(t)).startsWith(y))),R=await report(ts,()=>{if(live())sm.textContent='קורא את הנתונים'});if(!live())return;
+      if(!R.length){big.textContent='אין מה להפיק';sm.textContent=`לא נרשמו ${words.replace(' ו',' או ')} ב${k=='all'?'כל התקופה':k=='year'?'שנת '+y:M}.`;return}
+      const i=R.some(m=>m.inv),d=R.some(m=>!m.inv),title=i&&d?'דוח מסירות וחשבוניות':i?'דוח חשבוניות':'דוח מסירות',label=k=='month'?M:k=='year'?`שנת ${y}`:R.length>1?`${R[0].t} עד ${R.at(-1).t}`:R[0].t;
+      const f=await reportPdf(R,title,label);if(!live())return;const tot=v=>R.filter(m=>m.inv==v).reduce((a,m)=>a+m.del,0);
+      big.textContent=[d&&howMany(tot(false),false),i&&howMany(tot(true),true)].filter(Boolean).join(', ');sm.textContent=`${label}. ${f.pages==1?'עמוד אחד':f.pages+' עמודים'}.`;
+      const s=await saver;if(!live())return;if(!s){sm.textContent+=' אי אפשר לשמור קבצים בתצוגה הזו.';return}
+      b.disabled=false;b.onclick=async()=>{b.disabled=true;try{await s.save({filename:`${title} ${label}.pdf`,data:f.blob});if(live())sm.textContent='הדוח מוכן ונמסר לשמירה או לשליחה.'}catch(e){if(live())sm.textContent=SAVE_ERR[e?.code]||'השמירה לא הצליחה. נסה שוב.'}finally{b.disabled=false}}
+    }catch(e){if(live()){big.textContent='הדוח לא הוכן';sm.textContent=say(e);b.textContent='נסה שוב';b.disabled=false;b.onclick=()=>draw(k)}}};
+  draw(kind);if(!$('pdf').open)$('pdf').showModal()}
+$('pdfgo').onclick=()=>openPdf('month');$('pdfyr').onclick=()=>openPdf('year');$('pdfx').onclick=()=>$('pdf').close();$('pdf').onclose=()=>pdfRun++;
 
 /* start; keep an unsent draft across a page update */
 async function boot(saved){
