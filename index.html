@@ -117,7 +117,7 @@ li b{font-weight:500}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 @media(min-width:760px){#work.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#pic img{max-height:560px}}
 </style>
-<script>const APP={owner:'אני',version:'4'};</script></head><body>
+<script>const APP={owner:'אני',version:'5'};</script></head><body>
 <header><h1>מעקב לקוחות ומסירות</h1><button id="t-chat" type="button" hidden>עוזר AI</button></header>
 <main>
 <section id="inst" hidden><h2>עוד צעד אחד, פעם אחת</h2><p>מוסיפים את האפליקציה למסך הבית, ומשם הלקוחות נשמרים בטלפון שלך.</p>
@@ -175,6 +175,7 @@ li b{font-weight:500}
   <form id="f" novalidate autocomplete="off">
     <div id="w-name" class="wide"><label for="name">שם לקוח</label><input id="name"></div>
     <div id="w-num"><label for="num">מספר לקוח</label><input id="num" inputmode="numeric" dir="ltr"><p class="note" id="n-num"></p></div>
+    <div id="w-tel"><label for="tel">טלפון</label><input id="tel" type="tel" inputmode="tel" dir="ltr"><p class="note" id="n-tel"></p></div>
     <div id="w-date"><label for="date">תאריך</label><input id="date" type="date"><p class="note" id="n-date"></p></div>
     <div class="wide msg bad" id="ask" style="margin:0" hidden><span id="askq"></span><div class="chips" id="askd"></div></div>
     <div class="wide" id="w-acts" hidden><span class="lab">הפעילויות שבתמונה</span><div class="chips" id="acts"></div><p class="note">לחיצה על פעילות לוקחת ממנה את התאריך והמותג.</p></div>
@@ -184,7 +185,7 @@ li b{font-weight:500}
     <div class="wide"><span class="lab">הזמין רכב?</span><div class="seg" id="order"></div></div>
     <div class="wide"><label for="by">מי ביצע את הנסיעה</label><select id="by"></select><p class="note" id="n-by"></p></div>
     <div id="w-inv" class="wide"><label for="inv" id="invl">תאריך חשבונית</label><div class="row" style="flex-wrap:nowrap"><input id="inv" list="stats" placeholder="ריק אם אין"><button type="button" id="invtoday">היום</button></div><datalist id="stats"></datalist><p class="note">מדצמבר 26 עסקה נספרת לפי תאריך החשבונית.</p></div>
-    <div class="wide"><label for="notes">הערות</label><textarea id="notes"></textarea><div class="row" id="w-tel" hidden><span class="soft" id="tel"></span><button type="button" id="addtel">הוסף טלפון להערות</button></div></div>
+    <div class="wide"><label for="notes">הערות</label><textarea id="notes"></textarea></div>
     <p class="wide soft" id="dest"></p>
     <div class="wide row foot"><button class="go" id="save" type="submit">שמור לקוח</button><button id="cancel" type="button">ביטול</button></div><div class="wide"><button id="del" type="button" hidden>מחק לקוח</button></div>
   </form></div></div>
@@ -219,9 +220,9 @@ function parse(text,brands,conf={}){
     const p=l.replace(m[0],'|').split(/[^א-תA-Za-z'" .,-]+/).map(x=>x.replace(/^[\s.,'"-]+|[\s.,"-]+$/g,'').replace(/\s+/g,' ')).filter(x=>/[א-תA-Za-z]{2}/.test(x)),h=p.filter(x=>/[א-ת]{2}/.test(x)).sort((a,b)=>b.length-a.length)[0]||p.sort((a,b)=>b.length-a.length)[0];
     if(!h)return false;name=h;number=m[0];at=i;return true});
   if(!number){const l=L.find(l=>/^\D*\d{7}\D*$/.test(l));if(l)number=l.match(/\d{7}/)[0]}
-  const phone=(L.join('\n').match(/(?<!\d)0\d{8,9}(?!\d)/)||[])[0]||null;
+  const phone=(L.join('\n').match(/(?<!\d)0\d{1,2}[- ]?\d{7}(?!\d)/)||[])[0]?.replace(/\D/g,'')||null;
   if(!name)un.add('name');if(!number)un.add('number');
-  if(name&&(conf[name.split(' ')[0]]??99)<75)un.add('name');if(number&&(conf[number]??99)<80)un.add('number');
+  if(name&&(conf[name.split(' ')[0]]??99)<75)un.add('name');if(number&&(conf[number]??99)<80)un.add('number');if(phone&&(conf[phone]??99)<80)un.add('phone');
   /* every activity carries a 9 digit number; the date and brand are above it, the type below it */
   const B=L.slice(at+1),ids=B.map((l,i)=>/(?<!\d)1\d{8}(?!\d)/.test(l)?i:-1).filter(i=>i>=0),acts=[];
   ids.forEach((n,k)=>{const from=Math.max(k?ids[k-1]+1:0,n-6),to=Math.min(B.length,(ids[k+1]??B.length),n+3),up=B.slice(from,n+1),below=B.slice(n,to);
@@ -592,15 +593,22 @@ async function read(files){
 function draft(c,url){
   const acts=(Array.isArray(c.activities)?c.activities:[]).filter(a=>a&&typeof a=='object').map(a=>({date:okIso(a.date)?a.date:'',time:S(a.time),brand:lists.brand.includes(a.brand)?a.brand:'',type:S(a.type),status:S(a.status)}));
   const un=Array.isArray(c.unclear)?c.unclear.map(S):[],rd=rideDate(acts,un),dr=acts.filter(a=>isDrive(a)&&!/בוטל|נדח/.test(a.status)),main=dr.find(a=>a.status=='פתוח')||dr[0]||acts[0],num=S(c.number).replace(/\D/g,''),tel=S(c.phone).replace(/\D/g,'');
-  return{mode:'add',url,acts,tel,ask:rd.ask,unclear:new Set(dr.map(a=>a.brand)).size>1?[...un,'brand']:un,v:{date:rd.date,name:S(c.name).trim(),num,brand:main?.brand||'',rep:'',kind:'',order:'',inv:okIso(c.invoiceDate)?toSheet(c.invoiceDate):'',notes:'',by:''}}}
+  return{mode:'add',url,acts,tel,ask:rd.ask,unclear:new Set(dr.map(a=>a.brand)).size>1?[...un,'brand']:un,v:{date:rd.date,name:S(c.name).trim(),num,brand:main?.brand||'',rep:'',kind:'',order:'',inv:okIso(c.invoiceDate)?toSheet(c.invoiceDate):'',notes:joinTel('',numKey(tel)),by:''}}}
 const blank=()=>({mode:'add',acts:[],tel:'',unclear:[],v:{date:today(),name:'',num:'',brand:'',rep:'',kind:'',order:'',inv:'',notes:'',by:''}});
 
-/* form */
-const get=()=>({date:$('date').value,name:$('name').value.trim(),num:$('num').value.trim(),brand:$('brand').value,rep:$('rep').value.trim(),kind:seg.kind,order:seg.order,inv:$('inv').value.trim(),notes:$('notes').value.trim(),by:$('by').value});
+/* the phone has its own field here, and is kept in the notes cell as "טלפון 05..." : no column is added, so the sheet's formulas stay as they are */
+const TELS=/(^|[\s|])טלפון:?\s*(\+?\d[\d-]{6,15})(?=\s*(\||$))/;
+const splitTel=n=>{n=S(n).trim();const m=n.match(TELS);return m?{tel:numKey(m[2]),text:[n.slice(0,m.index),n.slice(m.index+m[0].length)].map(x=>x.replace(/^[\s|]+|[\s|]+$/g,'')).filter(Boolean).join(' | ')}:{tel:'',text:n}};
+const joinTel=(text,tel)=>[text.trim(),tel&&`טלפון ${tel}`].filter(Boolean).join(' | '),telOf=r=>splitTel(r.notes).tel;
+/* same customer: same number, or the same phone when one of the two has no customer number */
+const isSame=(r,v)=>{const n=r.num.trim();return v.num&&n==v.num||!!v.tel&&(numKey(n)==v.tel||(!v.num||!n)&&telOf(r)==v.tel)};
+/* a phone and notes nobody touched go back exactly as they were written */
+const notesNow=()=>{const text=$('notes').value.trim(),tel=numKey($('tel').value),b=cur?.base,o=b&&splitTel(b.notes);return o&&o.text==text&&o.tel==tel?S(b.notes).trim():joinTel(text,tel)};
+const get=()=>({tel:numKey($('tel').value),date:$('date').value,name:$('name').value.trim(),num:$('num').value.trim(),brand:$('brand').value,rep:$('rep').value.trim(),kind:seg.kind,order:seg.order,inv:$('inv').value.trim(),notes:notesNow(),by:$('by').value});
 function pick(id,v){const s=$(id);if(v&&![...s.options].some(o=>o.value==v))s.append(el('option',v,{value:v}));s.value=v}
 function open(d){
   cur=d;const v=d.v,edit=d.mode=='edit';
-  for(const k of['date','name','num','rep','inv','notes'])$(k).value=v[k];pick('brand',v.brand);pick('by',v.by);seg={kind:v.kind,order:v.order};paint();
+  for(const k of['date','name','num','rep','inv'])$(k).value=v[k];const nt=splitTel(v.notes);$('notes').value=nt.text;$('tel').value=nt.tel;pick('brand',v.brand);pick('by',v.by);seg={kind:v.kind,order:v.order};paint();
   $('by').options[0].hidden=edit&&!!v.by;
   $('ftitle').textContent=edit?d.row.name||d.row.num||'לקוח בלי שם':d.url?'בדוק ואשר':'לקוח חדש';$('fsub').textContent=edit?`עדכון, ${d.tab}`:'';
   $('left').textContent=queue.length?`עוד ${queue.length} בתור`:'';
@@ -609,7 +617,6 @@ function open(d){
   $('acts').replaceChildren(...d.acts.map(a=>{const b=el('button',[a.date&&toSheet(a.date),a.brand,a.type,a.status].filter(Boolean).join(' · '),{type:'button'});b.onclick=()=>{if(a.date)$('date').value=a.date;if(a.brand)$('brand').value=a.brand;d.unclear=d.unclear.filter(x=>x!='brand');check()};return b}));
   $('askq').textContent=d.ask?`${d.ask.why} איזה תאריך לרשום?`:'';
   $('askd').replaceChildren(...(d.ask?[...new Set([...d.ask.opts,today()])]:[]).map(x=>{const b=el('button',(x==today()?'היום, ':'')+toSheet(x),{type:'button'});b.onclick=()=>{$('date').value=x;check()};return b}));
-  $('w-tel').hidden=!d.tel;$('tel').textContent=d.tel?`טלפון בתמונה: ${d.tel}`:'';
   $('cancel').textContent=edit?'ביטול':queue.length?'דלג':'ביטול';
   $('del').hidden=!edit;$('del').textContent='מחק לקוח';d.del=0;
   d.force=false;show();check();scrollTo(0,0)}
@@ -617,7 +624,8 @@ let seq=0;
 async function check(){
   if(!cur)return;const d=cur,v=get(),edit=d.mode=='edit',u=d.unclear;
   $('w-name').classList.toggle('check',u.includes('name')||(!edit&&!v.name));$('w-num').classList.toggle('check',u.includes('number')||(!edit&&!v.num));$('w-brand').classList.toggle('check',u.includes('brand')||(!edit&&!v.brand));
-  $('n-num').textContent=!v.num?(d.tel?'לא נמצא מספר. אפשר להשתמש בטלפון.':''):/^\d{7}$/.test(v.num)||/^0\d{8,9}$/.test(v.num)?(u.includes('number')?'לא נקרא בבירור, כדאי לבדוק.':''):'בדרך כלל 7 ספרות. כדאי לבדוק.';
+  $('n-num').textContent=!v.num?(v.tel?'אין מספר לקוח. הלקוח יזוהה לפי הטלפון.':''):/^\d{7}$/.test(v.num)||/^0\d{8,9}$/.test(v.num)?(u.includes('number')?'לא נקרא בבירור, כדאי לבדוק.':''):'בדרך כלל 7 ספרות. כדאי לבדוק.';
+  const badTel=!!v.tel&&!/^0\d{8,9}$/.test(v.tel);$('w-tel').classList.toggle('check',badTel||u.includes('phone')||!!d.url&&!edit&&!v.tel);$('n-tel').textContent=badTel?'מספר טלפון לא שלם. כדאי לבדוק.':u.includes('phone')?'לא נקרא בבירור, כדאי לבדוק.':d.url&&!edit&&!v.tel?'לא נמצא טלפון בתמונה. אפשר להשאיר ריק.':'';
   $('w-date').classList.toggle('check',!edit&&!v.date);$('ask').hidden=edit||!d.ask||!!v.date;$('n-date').textContent=edit?(!v.date&&d.row.date?`רשום: ${d.row.date}`:''):!v.date?'צריך לבחור תאריך.':d.url&&!d.ask?'מועד הנסיעה שבתמונה.':'';
   $('by').closest('.wide').hidden=!lists.by.some(x=>x!=OWNER)&&!v.by;$('n-by').textContent=v.by?'':`אוטומטי: ${autoBy(v.notes)}${v.notes&&autoBy(v.notes)!=OWNER?', לפי ההערות':''}. אפשר לבחור מישהו אחר.`;
   const tab=edit?d.tab:v.date?tabOf(v.date):'',look=tab||tabOf(today());
@@ -625,13 +633,13 @@ async function check(){
   
   $('invl').textContent=look&&per(look)<cutoff?'תאריך חשבונית / מסירה':'תאריך חשבונית';
   const n=++seq;let hits=[];
-  if(!edit&&v.num&&tabs[look]!=null)try{hits=(await month(look)).filter(r=>r.num.trim()==v.num)}catch{}
+  if(!edit&&(v.num||v.tel)&&tabs[look]!=null)try{hits=(await month(look)).filter(r=>isSame(r,v))}catch{}
   if(n!=seq||cur!=d)return;dup(hits,look);$('save').textContent=edit?'שמור שינויים':hits.length?'שמור בכל זאת':'שמור לקוח';d.seen=hits.length}
 function dup(hits,tab){$('dup').hidden=!hits.length;if(!hits.length)return;
   $('dup').replaceChildren(el('span',`הלקוח כבר רשום ב${tab}: `+hits.map(h=>[h.date,h.brand].filter(Boolean).join(', ')).join('; ')),...hits.slice(0,3).map(h=>{const b=el('button',`עדכן את ${[h.brand,h.date].filter(Boolean).join(', ')||'הקיים'}`,{type:'button'});b.onclick=()=>{const v=get(),d=cur;edit(tab,h,d.url,v)};return b}))}
 function edit(tab,row,url,extra){
   const v={...row,date:toIso(row.date)};delete v.r;
-  if(extra)for(const k of['rep','kind','order','inv','notes'])if(!v[k]&&extra[k])v[k]=extra[k];
+  if(extra){for(const k of['rep','kind','order','inv'])if(!v[k]&&extra[k])v[k]=extra[k];const a=splitTel(v.notes),b=splitTel(extra.notes);if(!a.text&&b.text||!a.tel&&b.tel)v.notes=joinTel(a.text||b.text,a.tel||b.tel)}
   open({mode:'edit',tab,row,url,acts:[],tel:'',unclear:[],v,base:{...row,date:toIso(row.date)}})}
 function next(){cur=null;const d=queue.shift();if(d)open(d);else show()}
 function show(){const e=!!cur;document.body.classList.toggle('form',e);$('editor').hidden=!e;$('v-add').hidden=e||view!='add';for(const t of['month','all','find','set'])$('v-'+t).hidden=e||view!=t;for(const t of['month','all','find','add','set'])$('t-'+t).setAttribute('aria-selected',view==t)}
@@ -726,7 +734,7 @@ async function save(){
   if(!v.date)throw fail(`בחר תאריך ל${v.name||'לקוח'} לפני השמירה.`);if(!clean(v.name)&&!v.num)throw fail('צריך לפחות שם או מספר לקוח.');if(!v.brand)throw fail('חסר מותג. בלעדיו השורה לא תיספר בסיכומים.');
   const tab=tabOf(v.date);if(tabs[tab]==null)throw fail(`האפליקציה שומרת לקוחות מ${order()[0]} ועד ${order().at(-1)}. בדוק את התאריך.`);
   v.inv=validInv(v.inv);
-  const rows=await month(tab,true),hits=v.num?rows.filter(r=>r.num.trim()==v.num):[];
+  const rows=await month(tab,true),hits=rows.filter(r=>isSame(r,v));
   if(hits.length>(d.seen||0)){await check();throw fail('הלקוח כבר רשום בחודש הזה. בדוק למטה אם לעדכן את הקיים או להוסיף נסיעה נוספת.')}
   const back=await addRow(tab,rows,COLS.map(k=>v[k]?cell(k,v[k]):k=='by'?null:'')),r=back.r,odd=!v.by&&back.by.trim()&&back.by.trim()!=autoBy(v.notes);
   const b=el('button','ערוך',{type:'button'});b.onclick=async()=>{if(busy||cur&&cur.mode=='add'&&queue.length)return;try{const row=(await month(tab)).find(x=>x.r==r);if(cur)queue.unshift({...cur,v:get()});if(row)edit(tab,row)}catch(e){msg(say(e),1)}};
@@ -775,7 +783,8 @@ function sumView(){
 function item(r,tab,f,head){const li=el('li'),b=el('button',null,{type:'button'}),m=[!r.brand&&'מותג',!r.rep&&'נציג',!r.kind&&'סיווג'].filter(Boolean);
   b.append(el('b',head||r.name||r.num),el('span',[tab&&(!toIso(r.date)||tabOf(toIso(r.date))!=tab)?tab:'',r.date].filter(Boolean).join(' · '),{className:'soft'}),el('span',(head?[r.rep,r.kind,r.by]:[r.brand,r.num,r.rep,r.kind,r.by]).filter(Boolean).join(' · '),{className:'soft'}),ordered(r)?el('span',invText(r),{className:'tag '+stat(r)}):el('span',m.length?'חסר '+m.join(', '):'',{className:'soft'}));
   if(r.notes)b.append(Object.assign(el('span',r.notes,{className:'soft'}),{style:'grid-column:1/-1'}));b.onclick=()=>f();li.append(b);if(ordered(r)&&stat(r)=='open'){const q=el('button','+ חשבונית',{type:'button',className:'inv'});q.onclick=()=>f({inv:toSheet(today())});li.append(q)}return li}
-const hit=(r,q)=>!q||[r.name,r.num,r.brand,r.rep,r.by,r.notes].some(x=>x.includes(q));
+const digits=x=>S(x).replace(/(\d)[- ](?=\d)/g,'$1');
+const hit=(r,q)=>!q||[r.name,r.num,r.brand,r.rep,r.by,r.notes].some(x=>x.includes(q))||/^\+?[\d\s()-]{5,}$/.test(q)&&digits(r.notes).includes(numKey(q));
 function rowsView(){const{rows,s,t}=data;$('ochips').hidden=sub!='ord';$('unflt').hidden=!flt||sub!='cust';
   if(sub=='inv'){$('ltitle').textContent=s.inv?`חשבוניות שהופקו ב${t}`:`מסירות ב${t}`;$('count').textContent=s.del?`${s.del} בסך הכול, ${s.prev} מהן מנסיעות של חודשים קודמים`:s.inv?'עוד לא נרשמו חשבוניות בחודש הזה.':'לא נרשמו מסירות בחודש הזה.';$('more').hidden=true;
     $('rows').replaceChildren(...s.list.map(x=>{const li=el('li'),b=el('button',null,{type:'button'});b.append(el('b',x.name||x.num),el('span',x.date,{className:'soft'}),el('span',[x.num,x.as&&`הזמנה על שם: ${x.as}`].filter(Boolean).join(' · '),{className:'soft'}),el('span',`נסיעה: ${x.tab}`,{className:'soft'}));
@@ -801,19 +810,21 @@ const words=x=>S(x).toLowerCase().replace(/["'״׳`]/g,'').replace(/[^\p{L}\p{N}
 const numKey=x=>{let d=S(x).replace(/\D/g,'');if(/^972\d{8,9}$/.test(d))d='0'+d.slice(3);return/^5\d{8}$/.test(d)?'0'+d:d};
 const rideKey=x=>toIso(x.r.date)||`${Math.floor(per(x.t)/100)}-${two(per(x.t)%100)}-00`;
 const allRides=()=>order().flatMap(t=>(cache[t]||[]).map(r=>({t,r})));
-function people(all){const m=new Map();for(const x of all){const n=numKey(x.r.num),nk=nameKey(x.r.name);if(!n&&!nk)continue;const k=n?'#'+n:'~'+nk;if(!m.has(k))m.set(k,{k,num:n,rides:[],names:new Map()});const g=m.get(k);g.rides.push(x);if(nk)g.names.set(nk,x.r.name.trim())}
+/* a ride written with a phone only joins the customer number that phone belongs to, if it belongs to exactly one */
+function people(all){const m=new Map(),own=new Map();for(const x of all){const n=numKey(x.r.num),t=telOf(x.r);if(n&&t&&n!=t){if(!own.has(t))own.set(t,new Set());own.get(t).add(n)}}
+  for(const x of all){const t=telOf(x.r),n0=numKey(x.r.num)||t,o=own.get(n0),n=o?.size==1?[...o][0]:n0,nk=nameKey(x.r.name);if(!n&&!nk)continue;const k=n?'#'+n:'~'+nk;if(!m.has(k))m.set(k,{k,num:n,rides:[],names:new Map(),tels:new Set()});const g=m.get(k);g.rides.push(x);if(t)g.tels.add(t);if(n0!=n)g.tels.add(n0);if(nk)g.names.set(nk,x.r.name.trim())}
   const L=[...m.values()];for(const g of L){g.rides.sort((a,b)=>rideKey(b)<rideKey(a)?-1:rideKey(b)>rideKey(a)?1:b.r.r-a.r.r);const ns=[...new Set(g.rides.map(x=>x.r.name.trim()).filter(Boolean))];g.name=ns[0]||'בלי שם';g.also=ns.slice(1).filter(x=>nameKey(x)!=nameKey(g.name));g.last=rideKey(g.rides[0]);g.days=new Set(g.rides.map(rideKey)).size;
     const seen={};for(const x of g.rides){const k=[x.r.brand.trim(),x.r.date.trim()]+'';if(x.r.date.trim())(seen[k]??=[]).push(x)}g.twice=new Set(Object.values(seen).filter(a=>a.length>1).flat())}
   return L}
 /* customers whose name or number matches, each followed by others with exactly the same full name */
-function findPeople(q,all){const L=people(all),w=words(q),d=numKey(q),num=/^[\d\s+()-]+$/.test(q)&&d.length>1,ok=g=>num?g.num.includes(d):w.length>0&&g.rides.some(x=>{const h=words(x.r.name),n=numKey(x.r.num);return w.every(t=>h.some(y=>y.includes(t))||/^\d{3,}$/.test(t)&&n.includes(numKey(t)))});
+function findPeople(q,all){const L=people(all),w=words(q),d=numKey(q),num=/^[\d\s+()-]+$/.test(q)&&d.length>1,has=(g,d)=>g.num.includes(d)||[...g.tels].some(t=>t.includes(d)),ok=g=>num?has(g,d):w.length>0&&g.rides.some(x=>{const h=words(x.r.name);return w.every(t=>h.some(y=>y.includes(t))||/^\d{3,}$/.test(t)&&has(g,numKey(t)))});
   const hits=L.filter(ok).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:0),by=new Map();for(const g of L)for(const n of g.names.keys())if(n.includes(' ')){if(!by.has(n))by.set(n,[]);by.get(n).push(g)}
   const out=[],put=new Set();for(const g of hits){if(put.has(g))continue;put.add(g);out.push(g);g.twins=[...new Set([...g.names.keys()].flatMap(n=>by.get(n)||[]))].filter(x=>x!=g);for(const t of g.twins)if(!put.has(t)){put.add(t);t.like=g;out.push(t)}}
   return out}
 const times=n=>n==1?'נסיעה אחת':`${n} נסיעות`;
 function person(g,open){
   const d=el('details',null,{open,className:g.like?'same':''}),h=el('summary'),c=el('span',null,{className:'cnt'});c.append(el('b',g.rides.length),g.rides.length==1?'נסיעה':'נסיעות');
-  h.append(el('b',g.name),c,el('span',[g.num||'בלי מספר לקוח',g.also.length?`רשום גם בשם ${g.also.join(', ')}`:''].filter(Boolean).join(' · '),{className:'soft'}));
+  h.append(el('b',g.name),c,el('span',[g.num||'בלי מספר לקוח',...[...g.tels].filter(t=>t!=g.num).map(t=>`טלפון ${t}`),g.also.length?`רשום גם בשם ${g.also.join(', ')}`:''].filter(Boolean).join(' · '),{className:'soft'}));
   const more=[g.rides.length>g.days&&(g.days==1?'בתאריך אחד':`ב-${g.days} תאריכים שונים`),g.twice.size&&'יש שורות שנראות כפולות'].filter(Boolean).join(', ');if(more)h.append(el('span',more,{className:'soft'}));
   if(g.like)h.append(el('span',`אותו שם${g.num?', מספר אחר':', בלי מספר'}. לא בטוח שזה אותו לקוח, ולכן נספר בנפרד`,{className:'tag open'}));
   const u=el('ul');u.append(...g.rides.map(x=>item(x.r,x.t,y=>edit(x.t,x.r,undefined,y),[x.r.brand||'בלי מותג',g.twice.has(x)?'(אולי כפול)':''].filter(Boolean).join(' '))));d.append(h,u);return d}
@@ -895,8 +906,7 @@ $('cancel').onclick=()=>{if(!busy){next();if(!cur)render()}};
 $('del').onclick=async()=>{const d=cur;if(busy||d?.mode!='edit')return;if(!d.del){d.del=1;$('del').textContent='למחוק לגמרי? לחץ שוב';setTimeout(()=>{if(cur==d){d.del=0;$('del').textContent='מחק לקוח'}},5000);return}
   busy=true;try{await put(d.tab,d.row.r,COLS.map(()=>''));msg(`${d.row.name||d.row.num||'הלקוח'} נמחק.`);busy=false;after()}catch(e){msg(say(e),1)}finally{busy=false}};
 $('zoom').onclick=()=>$('pic').classList.toggle('big');
-$('addtel').onclick=()=>{const n=$('notes');n.value=(n.value.trim()+` טלפון ${cur.tel}`).trim();$('w-tel').hidden=true};
-$('f').addEventListener('input',e=>{if(cur){const k={name:'name',num:'number',brand:'brand'}[e.target.id];if(k)cur.unclear=cur.unclear.filter(x=>x!=k)}check()});
+$('f').addEventListener('input',e=>{if(cur){const k={name:'name',num:'number',tel:'phone',brand:'brand'}[e.target.id];if(k)cur.unclear=cur.unclear.filter(x=>x!=k)}check()});
 $('gofind').onclick=()=>{fopen=false;go('find');$('fq').focus();$('fq').select()};$('refresh').onclick=()=>{delete cache[M];sums={};cmp=null;render()};$('more').onclick=()=>{shown+=60;rowsView()};
 $('unflt').onclick=()=>{flt=null;rowsView()};$('fq').oninput=()=>{fshown=40;findView()};$('fopen').onclick=()=>{fopen=!fopen;fshown=40;findView()};$('fmore').onclick=()=>{fshown+=60;findView()};
 $('invtoday').onclick=()=>{$('inv').value=toSheet(today());check()};
@@ -922,7 +932,7 @@ const needTab=t=>{t=S(t).trim();if(tabs[t]==null)throw new Error(`אין לשו�
 const T=(name,description,properties,required,run)=>({name,description,inputSchema:{type:'object',properties,required},execute:async i=>{if(!ready)throw new Error('הגיליון עוד לא מחובר לאפליקציה');try{return await run(i||{})}catch(e){throw e instanceof Error&&!e.he&&!e.code?e:new Error(say(e))}}});
 const str=d=>({type:'string',description:d}),pickOf=(a,d)=>({type:'string',enum:a,description:d});
 const testOf=(k,rows)=>k=='dup'?(d=>r=>d.has(r))(dups(rows)):k=='wait'?r=>stat(r)=='wait':k=='ordered'?ordered:k=='notOrdered'?r=>r.brand&&!ordered(r):TESTS[k];
-const brief=(t,r)=>({month:t,row:r.r,date:r.date,name:r.name,number:r.num,brand:r.brand,rep:r.rep,kind:r.kind,ordered:ordered(r),invoice:r.inv,status:ordered(r)?STAT[stat(r)]:'',notes:r.notes.slice(0,140),driver:r.by});
+const brief=(t,r)=>({month:t,row:r.r,date:r.date,name:r.name,number:r.num,phone:telOf(r),brand:r.brand,rep:r.rep,kind:r.kind,ordered:ordered(r),invoice:r.inv,status:ordered(r)?STAT[stat(r)]:'',notes:r.notes.slice(0,140),driver:r.by});
 const tools=()=>[],GUIDE=()=>'';
 const TRY=['מה מצב החודש?','אילו הזמנות עדיין פתוחות?','איך רושמים חשבונית ללקוח?','איזה חודש היה הכי טוב השנה?'];
 function bubble(m){const d=el('div',m.text,{className:m.role=='user'?'me':'ai'});if(m.acts?.length){const c=el('div',null,{className:'chips'});c.append(...m.acts.map(a=>{const b=el('button',a.label,{type:'button'});b.onclick=()=>{if(busy)return;$('chat').close();a.f()};return b}));d.append(c)}return d}
