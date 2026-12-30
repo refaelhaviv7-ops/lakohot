@@ -104,6 +104,7 @@ textarea{min-height:74px;resize:vertical}
 .note{font-size:13px;color:var(--soft);margin-top:4px}
 .seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 4px}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)}
+#again{background:var(--tint);border-radius:12px;padding:12px;margin-bottom:8px}#again .chips{margin-top:8px}#again button{font-size:16px;padding:8px 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:14px;padding:6px 12px}
 .foot{position:sticky;bottom:0;z-index:4;background:var(--bg);margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}.form main{padding-bottom:0}
 .go{background:var(--hot);color:#10223a;border-color:var(--hot);font-weight:600;flex:1 1 200px;min-height:52px}
@@ -126,7 +127,7 @@ li b{font-weight:500}
 #dealc .mp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:10px;margin-bottom:10px}#dealc .dfill{display:grid;gap:6px}#dealc .foot2{position:sticky;bottom:-16px;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 @media(min-width:760px){#work.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#pic img{max-height:560px}}
 </style>
-<script>const APP={owner:'אני',version:'6'};</script></head><body>
+<script>const APP={owner:'אני',version:'7'};</script></head><body>
 <header><h1>מעקב לקוחות ומסירות</h1><button id="t-chat" type="button" hidden>עוזר AI</button></header>
 <main>
 <section id="inst" hidden><h2>עוד צעד אחד, פעם אחת</h2><p>מוסיפים את האפליקציה למסך הבית, ומשם הלקוחות נשמרים בטלפון שלך.</p>
@@ -194,7 +195,7 @@ li b{font-weight:500}
     <div class="wide"><span class="lab">הזמין רכב?</span><div class="seg" id="order"></div></div>
     <div class="wide"><label for="by">מי ביצע את הנסיעה</label><select id="by"></select><p class="note" id="n-by"></p></div>
     <div id="w-inv" class="wide"><label for="inv" id="invl">תאריך חשבונית</label><div class="row" style="flex-wrap:nowrap"><input id="inv" list="stats" placeholder="ריק אם אין"><button type="button" id="invtoday">היום</button></div><datalist id="stats"></datalist><p class="note">מדצמבר 26 עסקה נספרת לפי תאריך החשבונית.</p></div>
-    <div class="wide"><label for="notes">הערות</label><textarea id="notes"></textarea></div>
+    <div class="wide"><label for="notes">הערות</label><div id="again" hidden><p id="againq"></p><div class="chips" id="againb"></div></div><textarea id="notes"></textarea></div>
     <p class="wide soft" id="dest"></p>
     <div class="wide row foot"><button class="go" id="save" type="submit">שמור לקוח</button><button id="cancel" type="button">ביטול</button></div><div class="wide"><button id="del" type="button" hidden>מחק לקוח</button></div>
   </form></div></div>
@@ -651,7 +652,7 @@ function pick(id,v){const s=$(id);if(v&&![...s.options].some(o=>o.value==v))s.ap
 function open(d){
   cur=d;const v=d.v,edit=d.mode=='edit';
   for(const k of['date','name','num','rep','inv'])$(k).value=v[k];const nt=splitTel(v.notes);$('notes').value=nt.text;$('tel').value=nt.tel;pick('brand',v.brand);pick('by',v.by);seg={kind:v.kind,order:v.order};paint();
-  $('by').options[0].hidden=edit&&!!v.by;
+  $('again').hidden=true;$('by').options[0].hidden=edit&&!!v.by;
   $('ftitle').textContent=edit?d.row.name||d.row.num||'לקוח בלי שם':d.url?'בדוק ואשר':'לקוח חדש';$('fsub').textContent=edit?`עדכון, ${d.tab}`:'';
   $('left').textContent=queue.length?`עוד ${queue.length} בתור`:'';
   $('pic').hidden=!d.url;$('work').className=d.url?'two':'';if(d.url)$('img').src=d.url;
@@ -674,11 +675,23 @@ async function check(){
   $('dest').textContent=edit?'רק שדות ששינית ייכתבו.':!tab?'':tabs[tab]!=null?`יישמר ב${tab}.`:`האפליקציה שומרת לקוחות מ${order()[0]} ועד ${order().at(-1)}. בדוק את התאריך.`;
   
   $('invl').textContent=look&&per(look)<cutoff?'תאריך חשבונית / מסירה':'תאריך חשבונית';
-  const n=++seq;let hits=[];
-  if(!edit&&(v.num||v.tel)&&tabs[look]!=null)try{hits=(await month(look)).filter(r=>isSame(r,v))}catch{}
-  if(n!=seq||cur!=d)return;dup(hits,look);$('save').textContent=edit?'שמור שינויים':hits.length?'שמור בכל זאת':'שמור לקוח';d.seen=hits.length}
+  const n=++seq;let hits=[],H=[],known=true;
+  if((v.num||v.tel)&&tabs[look]!=null)try{const rows=await month(look);if(!edit)hits=rows.filter(r=>isSame(r,v));H=before(rows,v,edit&&{r:d.row.r,date:v.date})}catch{known=false}
+  if(n!=seq||cur!=d)return;if(known)again(d,H,v);dup(hits,look);$('save').textContent=edit?'שמור שינויים':hits.length?'שמור בכל זאת':'שמור לקוח';d.seen=hits.length}
+/* the same customer on the same brand in the same month: one tap writes in the notes what kind of ride this is. Optional, and never chosen for the person */
+const ODD='דגם שונה',NTH=['נסיעה שנייה','נסיעה שלישית','נסיעה נוספת'],TAG=/^(נסיעה (שנייה|שניה|שלישית|נוספת)|(נסיעה )?(על )?דגם (שונה|אחר))$/;
+const parts=n=>S(n).split('|').map(x=>x.trim()).filter(Boolean),marked=r=>parts(r.notes).some(x=>TAG.test(x)),untag=n=>parts(n).filter(x=>!TAG.test(x)).join(' | ');
+/* rides before this one; a new row counts after everything already listed */
+const before=(rows,v,row)=>v.brand?rows.filter(r=>r.brand.trim()==v.brand&&isSame(r,v)&&(!row||r.r!=row.r&&(a=>a[0]<a[1]||a[0]==a[1]&&r.r<row.r)([toIso(r.date),row.date]))):[];
+function again(d,H,v){
+  const n=$('notes'),had=parts(n.value).find(x=>TAG.test(x));
+  if(!H.length){if(d.tag&&had==d.tag)n.value=untag(n.value);d.tag='';$('again').hidden=true;return}
+  const nth=NTH[Math.min(H.length,3)-1];if(d.tag&&had==d.tag&&had!=ODD&&had!=nth){n.value=[nth,untag(n.value)].filter(Boolean).join(' | ');d.tag=nth}
+  const on=parts(n.value).find(x=>TAG.test(x)),last=H.reduce((a,b)=>toIso(b.date)>=toIso(a.date)?b:a);
+  $('againq').textContent=`כבר נסע החודש על ${v.brand}${last.date.trim()?` (${last.date.trim()})`:''}. אפשר לסמן:`;
+  $('againb').replaceChildren(...[nth,ODD].map(t=>{const b=el('button',t,{type:'button'});b.setAttribute('aria-pressed',on==t);b.onclick=()=>{const off=parts(n.value).includes(t);n.value=[off?'':t,untag(n.value)].filter(Boolean).join(' | ');d.tag=off?'':t;again(d,H,v);[...$('againb').children].find(x=>x.textContent==t).focus()};return b}));$('again').hidden=false}
 function dup(hits,tab){$('dup').hidden=!hits.length;if(!hits.length)return;
-  $('dup').replaceChildren(el('span',`הלקוח כבר רשום ב${tab}: `+hits.map(h=>[h.date,h.brand].filter(Boolean).join(', ')).join('; ')),...hits.slice(0,3).map(h=>{const b=el('button',`עדכן את ${[h.brand,h.date].filter(Boolean).join(', ')||'הקיים'}`,{type:'button'});b.onclick=()=>{const v=get(),d=cur;edit(tab,h,d.url,v)};return b}))}
+  $('dup').replaceChildren(el('span',`הלקוח כבר רשום ב${tab}: `+hits.map(h=>[h.date,h.brand].filter(Boolean).join(', ')).join('; ')),...hits.slice(0,3).map(h=>{const b=el('button',`עדכן את ${[h.brand,h.date].filter(Boolean).join(', ')||'הקיים'}`,{type:'button'});b.onclick=()=>{const v=get(),d=cur;if(d.tag){const x=splitTel(v.notes);v.notes=joinTel(untag(x.text),x.tel)}edit(tab,h,d.url,v)};return b}))}
 function edit(tab,row,url,extra){
   const v={...row,date:toIso(row.date)};delete v.r;
   if(extra){for(const k of['rep','kind','order','inv'])if(!v[k]&&extra[k])v[k]=extra[k];const a=splitTel(v.notes),b=splitTel(extra.notes);if(!a.text&&b.text||!a.tel&&b.tel)v.notes=joinTel(a.text||b.text,a.tel||b.tel)}
@@ -800,7 +813,7 @@ function stat(r){const h=r.inv.trim();return h=='בוטל'?'cancel':lists.stat.i
 const STAT={open:'פתוחה',wait:'ממתינה',done:'יש תאריך',cancel:'בוטלה',note:'כתוב "בוטל" בהערות'};
 function invText(r){const q=S(r.inv).trim().match(/^חודש (\d{1,2})\.(\d\d)$/),i=toIso(r.inv)||(q?`20${q[2]}-${two(q[1])}-01`:''),k=stat(r);return k!='done'?STAT[k]:`${i&&per(tabOf(i))<cutoff?'מסירה':i?'חשבונית':'תאריך'} ${r.inv.trim()}`}
 const TESTS={noKind:r=>r.brand&&!r.kind,noRep:r=>r.brand&&!r.rep,noBrand:r=>!r.brand,open:r=>ordered(r)&&stat(r)=='open',note:r=>ordered(r)&&stat(r)=='note'};
-function dups(rows){const m={};for(const r of rows)if(r.num.trim())(m[[r.num.trim(),r.brand,r.date.trim()]]??=[]).push(r);return new Set(Object.values(m).filter(a=>a.length>1).flat())}
+function dups(rows){const m={};for(const r of rows)if(r.num.trim()&&!marked(r))(m[[r.num.trim(),r.brand,r.date.trim()]]??=[]).push(r);return new Set(Object.values(m).filter(a=>a.length>1).flat())}
 let run=0;
 async function render(){if(!ready||cur)return;show();if(view=='month')return monthView();if(view=='all')return allView();if(view=='find')return stale()?soft():findView(true);if(view=='set')return setView()}
 const HOME=APPED?'האפליקציה כבר במסך הבית.':/android/i.test(navigator.userAgent)?'לוחצים על שלוש הנקודות בדפדפן ובוחרים "הוספה למסך הבית". מאז נכנסים מהסמל, בלי לחפש את ההודעה.':'לוחצים על כפתור השיתוף בדפדפן (באייפון חדש הוא בתוך שלוש הנקודות) ובוחרים "הוספה למסך הבית". מאז נכנסים מהסמל, בלי לחפש את ההודעה.';
@@ -864,7 +877,7 @@ let ridesOf=[],rides=[];const allRides=()=>{const k=order().map(t=>cache[t]);if(
 function people(all){const m=new Map(),own=new Map();for(const x of all){const n=numKey(x.r.num),t=telOf(x.r);if(n&&t&&n!=t){if(!own.has(t))own.set(t,new Set());own.get(t).add(n)}}
   for(const x of all){const t=telOf(x.r),n0=numKey(x.r.num)||t,o=own.get(n0),n=o?.size==1?[...o][0]:n0,nk=nameKey(x.r.name);if(!n&&!nk)continue;const k=n?'#'+n:'~'+nk;if(!m.has(k))m.set(k,{k,num:n,rides:[],names:new Map(),tels:new Set()});const g=m.get(k);g.rides.push(x);if(t)g.tels.add(t);if(n0!=n)g.tels.add(n0);if(nk)g.names.set(nk,x.r.name.trim())}
   const L=[...m.values()];for(const g of L){g.rides.sort((a,b)=>rideKey(b)<rideKey(a)?-1:rideKey(b)>rideKey(a)?1:b.r.r-a.r.r);const ns=[...new Set(g.rides.map(x=>x.r.name.trim()).filter(Boolean))];g.name=ns[0]||'בלי שם';g.also=ns.slice(1).filter(x=>nameKey(x)!=nameKey(g.name));g.last=rideKey(g.rides[0]);g.days=new Set(g.rides.map(rideKey)).size;
-    const seen={};for(const x of g.rides){const k=[x.r.brand.trim(),x.r.date.trim()]+'';if(x.r.date.trim())(seen[k]??=[]).push(x)}g.twice=new Set(Object.values(seen).filter(a=>a.length>1).flat())}
+    const seen={};for(const x of g.rides){const k=[x.r.brand.trim(),x.r.date.trim()]+'';if(x.r.date.trim()&&!marked(x.r))(seen[k]??=[]).push(x)}g.twice=new Set(Object.values(seen).filter(a=>a.length>1).flat())}
   return L}
 /* customers whose name or number matches, each followed by others with exactly the same full name */
 let groups=null,groupsOf=null;const grouped=all=>{if(groupsOf!=all){groups=people(all);groupsOf=all;for(const g of groups)g.w=[...new Set(g.rides.map(x=>x.r.name))].map(words)}for(const g of groups)g.like=g.twins=undefined;return groups};
