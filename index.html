@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#4fb3e8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="לקוחות">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap">
 <style>
+@font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(rubik-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(rubik-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2011-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf3fb);--soft:light-dark(#53647a,#a3b6ca);--line:light-dark(#c9d6e2,#2c4159);--field:light-dark(#fff,#12233a);--tint:light-dark(#e8f5fd,#13304a);--bar:light-dark(#1f7fb5,#4fb3e8);--sky:light-dark(#4fb3e8,#17527a);--onsky:light-dark(#10223a,#fff);--hot:#ff7a1a;--warn:light-dark(#fff0e3,#40260f);--bad:light-dark(#b3261e,#ffb4ab)}
 @supports not (color:light-dark(#fff,#000)){:root{--bg:#fff;--ink:#10223a;--soft:#53647a;--line:#c9d6e2;--field:#fff;--tint:#e8f5fd;--bar:#1f7fb5;--sky:#4fb3e8;--onsky:#10223a;--warn:#fff0e3;--bad:#b3261e}} /* phones with an older browser engine */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -35,7 +36,7 @@ nav #t-add svg{box-sizing:content-box;padding:6px 14px;margin-top:-4px;border-ra
 #gofind{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-bottom:12px;background:var(--bg);color:var(--soft);border-color:transparent;border-radius:14px;text-align:start}#gofind svg{width:20px;height:20px;flex:none}
 #people{margin-top:16px;display:grid;gap:10px}#people details{border:1px solid var(--line);border-radius:14px;padding:0 14px}#people summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;cursor:pointer;list-style:none}#people summary::-webkit-details-marker{display:none}
 #people summary b{font-size:18px;font-weight:600}#people .cnt{grid-row:span 2;text-align:center;line-height:1.1;font-size:13px;align-self:center}#people .cnt b{display:block;font-size:28px}#people details ul{margin:0;border-top:1px solid var(--line)}#people li:last-child{border:0}#people .same{border-style:dashed}#people summary .tag{justify-self:start;grid-column:1/-1;margin-top:4px}
-#pdfgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:8px;background:var(--bg);color:var(--ink);border-color:transparent;border-radius:14px;font-weight:500}#pdfgo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#kpi[hidden]+#pdfgo,#kpi:empty+#pdfgo{display:none}
+#pdfgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:8px;background:var(--bg);color:var(--ink);border-color:transparent;border-radius:14px;font-weight:500}#pdfgo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#kpi[hidden]~#pdfgo,#kpi:empty~#pdfgo{display:none}
 #pdfc .go{width:100%}#pdfc .big1{font-size:21px;font-weight:600}
 #mpick{background:var(--bg);color:var(--ink);border-radius:16px;padding:14px;margin-bottom:14px}
 #v-month #hero{margin:-20px calc(-1*max(16px,calc((100vw - 1000px)/2))) 22px}
@@ -115,9 +116,17 @@ li b{font-weight:500}
 .spin{display:inline-block;width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--hot);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+#dealb{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display:grid;gap:10px;justify-items:start}
+#albtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:8px;background:var(--warn);color:var(--ink);border-color:transparent;border-radius:14px;font-weight:600}#albtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#deal[open],#alr[open]{display:flex;flex-direction:column;height:min(860px,92dvh)}#dealc{flex:1;overflow-y:auto;overscroll-behavior:contain;align-content:start}#alrc{flex:1;overflow-y:auto;overscroll-behavior:contain;align-content:start}#dealc[inert]{opacity:.6}#alrc[inert]{opacity:.6}#dealc .big1{font-size:22px;font-weight:600}#alrc .big1{font-size:22px;font-weight:600}
+#dealc .dbx,#alrc .dbx{border:1px solid var(--line);border-radius:14px;padding:4px 14px}#dealc .dbx summary{cursor:pointer;padding:10px 0;font-weight:500}#dealc .ask,#alrc .ask{padding:14px;border:2px solid var(--hot)}
+#dealc .dl,#alrc .dl{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}#dealc .dl label>span{display:grid;gap:2px;flex:1}#dealc .dl small,#alrc .dl small{font-size:13px;color:var(--soft)}#dealc .dl .tag{justify-self:start}#dealc .dl b,#alrc .dl b{font-weight:600}
+#alrc .alwhy{font-size:18px;font-weight:500;margin-bottom:10px}#alrc .albs{display:grid;gap:10px}#alrc .albs button{width:100%;min-height:52px}#alrc .albs .go{flex:none}#alrc .quiet{border-color:transparent;background:none;color:var(--soft)}#alrc .msg button{flex:none}
+#dealc .seek,#dealc .seekr{display:grid;gap:8px}#dealc .seek .quiet{justify-self:start;border-color:transparent;background:none;color:var(--soft);text-decoration:underline;padding-inline:0}#dealc .seekr button{text-align:start;width:100%}
+#dealc .mp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:10px;margin-bottom:10px}#dealc .dfill{display:grid;gap:6px}#dealc .foot2{position:sticky;bottom:-16px;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 @media(min-width:760px){#work.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#pic img{max-height:560px}}
 </style>
-<script>const APP={owner:'אני',version:'5'};</script></head><body>
+<script>const APP={owner:'אני',version:'6'};</script></head><body>
 <header><h1>מעקב לקוחות ומסירות</h1><button id="t-chat" type="button" hidden>עוזר AI</button></header>
 <main>
 <section id="inst" hidden><h2>עוד צעד אחד, פעם אחת</h2><p>מוסיפים את האפליקציה למסך הבית, ומשם הלקוחות נשמרים בטלפון שלך.</p>
@@ -238,13 +247,14 @@ const V='7.0.0',CDN='https://cdn.jsdelivr.net/npm/';
 const load=()=>new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=`${CDN}tesseract.js@${V}/dist/tesseract.min.js`;s.onload=ok;s.onerror=()=>no({he:'רכיב קריאת התמונות לא ירד. בדוק חיבור לאינטרנט ונסה שוב, או הזן ידנית.'});document.head.append(s)});
 /* two readers: Hebrew text, and digits only. Mixed lines often lose a date in the first one, and a number both agree on can be trusted */
 const workers=()=>W??=(async()=>{await load();const o=window.OCR_OPTS||{},[h,n]=await Promise.all([Tesseract.createWorker(['heb','eng'],1,o),Tesseract.createWorker('eng',1,o)]);await h.setParameters({preserve_interword_spaces:'1'});await n.setParameters({tessedit_char_whitelist:'0123456789-:',preserve_interword_spaces:'1'});return{h,n}})().catch(e=>{W=null;throw e?.he?e:{he:'רכיב קריאת התמונות לא נטען. נסה שוב, או הזן ידנית.'}});
+let busy=0,idle=0;const drop=()=>{const w=W;W=null;w?.then(({h,n})=>{h.terminate();n.terminate()}).catch(()=>{})},rest=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!busy)drop()},18e4)};
 const lines=d=>(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({t:clean(l.text).trim(),y0:l.bbox.y0,y1:l.bbox.y1,w:l.words})).filter(l=>l.t);
 const mid=l=>(l.y0+l.y1)/2,near=(a,b)=>Math.abs(mid(a)-mid(b))<Math.max(12,Math.min(a.y1-a.y0,b.y1-b.y0)*.8);
 /* one steady size, gray, so phone photos and screenshots read alike */
 async function prep(file){let b;try{b=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{throw{code:'image_rejected'}}
   const k=Math.min(3,1800/Math.max(b.width,b.height*.62)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.filter='grayscale(1)';x.drawImage(b,0,0,c.width,c.height);return c}
-async function read(file,brands,signal){
+async function read0(file,brands,signal){
   const stop=()=>{if(signal?.aborted)throw{code:'cancelled'}},out={text:true,blocks:true};
   const c=await prep(file),{h,n}=await workers();stop();
   const[a,b]=await Promise.all([h.recognize(c,{},out),n.recognize(c,{},out)]);stop();
@@ -264,7 +274,12 @@ async function read(file,brands,signal){
     if(u.number&&(again==u.number||D.some(l=>l.t.match(seven)?.[0]==u.number)))un.delete('number');else un.add('number');
     u.unclear=[...un]}
   r.text=H.map(l=>l.t).join('\n')+'\n--digits--\n'+D.map(l=>l.t).join('\n');return r}
-return{read,parse,warm:()=>workers().catch(()=>{})}})();
+/* "stop" answers at once, and a reader that got stuck is replaced */
+function read(file,brands,signal){let t,off;busy++;return Promise.race([read0(file,brands,signal),new Promise((_,no)=>{off=()=>no({code:'cancelled'});if(signal?.aborted)off();signal?.addEventListener('abort',off);t=setTimeout(()=>{drop();no({he:'קריאת התמונה נתקעה. נסה שוב, או הזן ידנית.'})},18e4)})]).finally(()=>{clearTimeout(t);signal?.removeEventListener('abort',off);busy--;if(signal?.aborted)drop();rest()})}
+const warm=()=>{rest();return workers().then(()=>{try{localStorage.setItem('reader',V)}catch{}},()=>{})};
+/* first visit only: bring the reader files in quietly once the screen is up, so the first photo does not wait and works without reception */
+const later=()=>{let has;try{has=localStorage.getItem('reader')==V}catch{}if(!has)setTimeout(warm,3e3)};
+return{read,parse,warm,later}})();
 /* the employees' page keeps everything on the phone itself: this file stands in for the Google Sheet of the original app, in IndexedDB, with the same counting rules.
    Record "db": {v:1, months:{"דצמבר 26":[[date,name,num,brand,rep,kind,order,inv,notes,by],...]}, lists:{A:[...],D:[...],...}, saved, backup}. Row i of a month is sheet row i+3. */
 window.STORE=(()=>{
@@ -281,13 +296,15 @@ function tabs(db){const ks=Object.keys(db.months).filter(t=>db.months[t].some(r=
 const col=(db,c)=>c=='G'?[...(db.lists.D||[]),...PLACES]:c=='K'?[APP.owner,...(db.lists.I||[])]:FIXED[c]||db.lists[c]||[];
 /* column J: a name from the team list found in the notes, or the owner of this phone */
 const by=(db,r)=>S(r[9])||(S(r[3])?(db.lists.I||[]).slice(0,8).find(x=>x&&S(r[8]).toLowerCase().includes(x.toLowerCase()))||APP.owner:'');
-const rows=(db,t)=>(db.months[t]||[]).map(r=>{const o=Array.from({length:10},(_,i)=>S(r?.[i]));o[9]=by(db,o);return o});
+/* a copy of the data that is only read keeps its rows and totals, so they are worked out once */
+const KEEP=new WeakMap(),kept=(db,k,f)=>{const m=KEEP.get(db);if(!m)return f();if(!m.has(k))m.set(k,f());return m.get(k)};
+const rows=(db,t)=>kept(db,'r'+t,()=>rows0(db,t)),rows0=(db,t)=>(db.months[t]||[]).map(r=>{const o=Array.from({length:10},(_,i)=>S(r?.[i]));o[9]=by(db,o);return o});
 /* "מנוע מסירות": which period a delivery or invoice belongs to */
 function due(h,ride){let f=S(h).trim();if(!f)return null;f=f.replace(/[/-]/g,'.').replace(/\.\./g,'.');const m=MON.indexOf(f)+1,g=f.startsWith('חודש')?'0.'+f.slice(4).trim():m?'0.'+m:f;
   const p=g.split('.').map(x=>x.trim()),n=x=>/^\d+$/.test(x??'')?+x:null,d=n(p[0]),mo=n(p[1]);if(d==null||d>31||!mo||mo>12)return null;
   let y=n(p[2]);if(y!=null&&y<100)y+=2000;if(y==null||y<2000||y>2100)y=Math.floor(ride/100)+(mo<ride%100?1:0);return{key:y*100+mo,d,show:(d?`${d}.${mo}`:`חודש ${mo}`)+'.'+two(y%100)}}
-function deliveries(db){const o=[];Object.keys(db.months).filter(isMonth).sort((a,b)=>per(a)-per(b)).forEach(t=>rows(db,t).forEach(r=>{const x=due(r[7],per(t));if(x){const as=r[8].match(/על שם: ([^|]*)/);o.push({...x,ride:per(t),t,name:r[1],num:r[2],as:as?as[1].trim().replace(/ +/g,' '):''})}}));return o}
-function summary(db,t,all=deliveries(db)){ // K3:O167 of a month tab, as a map row -> cells
+const deliveries=db=>kept(db,'d',()=>deliveries0(db));function deliveries0(db){const o=[];Object.keys(db.months).filter(isMonth).sort((a,b)=>per(a)-per(b)).forEach(t=>rows(db,t).forEach(r=>{const x=due(r[7],per(t));if(x){const as=r[8].match(/על שם: ([^|]*)/);o.push({...x,ride:per(t),t,name:r[1],num:r[2],as:as?as[1].trim().replace(/ +/g,' '):''})}}));return o}
+const summary=(db,t)=>kept(db,'s'+t,()=>summary0(db,t));function summary0(db,t,all=deliveries(db)){ // K3:O167 of a month tab, as a map row -> cells
   const R=rows(db,t),o={},A=R.filter(r=>r[3]),yes=r=>r[6]=='✅ הזמין',n=(f,q=R)=>q.filter(f).length,brands=col(db,'A').slice(0,10),k=per(t);
   let sum=0;brands.forEach((b,i)=>{const c=n(r=>r[3]==b),y=n(r=>r[3]==b&&yes(r)),m=n(r=>r[3]==b&&r[5]=='תואם');sum+=c;o[4+i]=[b,c,m,n(r=>r[3]==b&&r[5]=='מזדמן'),pct(m,c)];o[26+i]=[b,'','',y,pct(y,c)]});
   const off=A.length-sum,no=n(r=>r[1]&&!r[3]);o[15]=[off||no?'⚠️ '+(off?off+' לקוחות עם מותג שאינו ברשימה.  ':'')+(no?no+' לקוחות עם שם וללא מותג.':''):''];
@@ -301,7 +318,9 @@ function summary(db,t,all=deliveries(db)){ // K3:O167 of a month tab, as a map r
 /* ---------- IndexedDB: every change is one read and write in one transaction, so two open windows cannot overwrite each other ---------- */
 const NO={code:'tool_error',he:'הטלפון לא מאפשר לשמור כאן נתונים. אם זו גלישה פרטית, צריך לפתוח בחלון רגיל.'},FULL={code:'tool_error',he:'השמירה בטלפון נכשלה, אולי נגמר המקום. הלקוח לא נשמר.'},NEWER={code:'tool_error',he:'הנתונים נשמרו בגרסה חדשה יותר של האפליקציה. סגור אותה ופתח שוב עם אינטרנט.'};
 let conn=null;const open=()=>conn??=new Promise((ok,no)=>{let q;try{q=indexedDB.open('lakohot',1)}catch{return no(NO)}q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(NO);q.onsuccess=()=>{const d=q.result;d.onclose=()=>conn=null;d.onversionchange=()=>{d.close();conn=null};ok(d)}}).catch(e=>{conn=null;throw e});
-async function tx(f){for(let i=0;;i++){const d=await open();let t;try{t=d.transaction('kv',f?'readwrite':'readonly',f?{durability:'strict'}:undefined)}catch(e){conn=null;if(i)throw FULL;continue} /* iOS drops the connection when the app sleeps */
+let snapP=null,snapAt=0;const snap=()=>{if(snapP&&Date.now()-snapAt<1500&&Date.now()>=snapAt)return snapP;snapAt=Date.now();const p=snapP=tx().then(db=>{KEEP.set(db,new Map());return db});p.catch(()=>{if(snapP==p)snapP=null});return p};
+async function tx(f){if(f){snapP=null;try{return await tx0(f)}finally{snapP=null}}return tx0()}
+async function tx0(f){for(let i=0;;i++){const d=await open();let t;try{t=d.transaction('kv',f?'readwrite':'readonly',f?{durability:'strict'}:undefined)}catch(e){conn=null;if(i)throw FULL;continue} /* iOS drops the connection when the app sleeps */
   return new Promise((ok,no)=>{const s=t.objectStore('kv'),g=s.get('db');let out,bad;g.onsuccess=()=>{let db=g.result||empty();if(db.v>V){bad=NEWER;return void t.abort()}if(!f)return void(out=db);try{out=f(db,s);s.put(out.db||db,'db')}catch(e){bad=e;t.abort()}};t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(bad||FULL)})}}
 
 /* ---------- the calls the app makes ---------- */
@@ -312,12 +331,12 @@ function grid(db,t,c,r0,r1){ // one column of a tab, as shown
   for(let r=r0;r<=r1;r++)out.push(t=='רשימות'?S(r>1?col(db,c)[r-2]:''):t=='הגדרות'?(c=='C'&&r==3?String(Math.floor(FROM/100)):c=='C'&&r==4?String(CUT):''):R?S(R[r-FIRST]?.[i]):s?S(s[r]?.[i-10]):'');return out}
 const parse=r=>{const m=String(r).match(/^'([^'!]+)'!([A-Z])(\d+):([A-Z])(\d+)$/);if(!m)bad('הפעולה לא הצליחה. נסה שוב.');return{t:m[1],c0:m[2].charCodeAt(0),c1:m[4].charCodeAt(0),r0:+m[3],r1:+m[5]}};
 function table(db,x){const C=[];for(let c=x.c0;c<=x.c1;c++)C.push(grid(db,x.t,String.fromCharCode(c),x.r0,x.r1));return C[0].map((_,r)=>C.map(c=>c[r]))}
-const trim=v=>{v=v.map(r=>{while(r.length&&r.at(-1)==='')r.pop();return r});while(v.length&&!v.at(-1).length)v.pop();return v};
+const trim=v=>{v=v.map(r=>{r=[...r];while(r.length&&r.at(-1)==='')r.pop();return r});while(v.length&&!v.at(-1).length)v.pop();return v};
 const api={
-  get_values:async i=>({range:i.range,values:trim(table(await tx(),parse(i.range)))}),
-  get_months:async i=>{const db=await tx();return Object.fromEntries(i.tabs.map(t=>[t,trim(rows(db,t))]))},
-  get_spreadsheet:async i=>{const db=await tx();if(!i.ranges)return{sheets:tabs(db).map((title,index)=>({properties:{title,sheetId:per(title),index}}))};
-    const all=deliveries(db),memo={},o={};for(const r of i.ranges){const x=parse(r),s=memo[x.t]??=summary(db,x.t,all);(o[x.t]??=[]).push({startRow:x.r0-1,rowData:[{values:Array.from({length:x.c1-x.c0+1},(_,k)=>{const v=S(s[x.r0]?.[x.c0-75+k]);return v===''?{}:{formattedValue:v}})}]})}
+  get_values:async i=>({range:i.range,values:trim(table(await snap(),parse(i.range)))}),
+  get_months:async i=>{const db=await snap();return Object.fromEntries(i.tabs.map(t=>[t,trim(rows(db,t))]))},
+  get_spreadsheet:async i=>{const db=await snap();if(!i.ranges)return{sheets:tabs(db).map((title,index)=>({properties:{title,sheetId:per(title),index}}))};
+    const o={};for(const r of i.ranges){const x=parse(r);if(x.c0<75){const v=trim(table(db,x));(o[x.t]??=[]).push({startRow:x.r0-1,...(v.length?{rowData:v.map(r=>({values:r.map(c=>({formattedValue:S(c)}))}))}:{})});continue}const s=summary(db,x.t);(o[x.t]??=[]).push({startRow:x.r0-1,rowData:[{values:Array.from({length:x.c1-x.c0+1},(_,k)=>{const v=S(s[x.r0]?.[x.c0-75+k]);return v===''?{}:{formattedValue:v}})}]})}
     return{sheets:Object.entries(o).map(([title,data])=>({properties:{title},data}))}},
   update_values:i=>{const x=parse(i.range),v=i.values;return tx(db=>{
     if(isMonth(x.t)&&x.r0==x.r1&&x.r0>=FIRST&&x.r0<=LAST){const m=db.months[x.t]??=[],r=m[x.r0-FIRST]??=[];for(let k=m.length;k--;)m[k]??=[];v[0].forEach((z,k)=>{if(z!=null)r[k]=z});for(let k=0;k<r.length;k++)r[k]??='';db.saved=(db.saved||0)+1}
@@ -491,6 +510,7 @@ window.claude={use:async n=>n=='mcp'?{callTool:async(_,tool,{spreadsheetId,...i}
 </script>
 <script>
 {
+for(const l of document.querySelectorAll('link[media=print]'))l.media='all'; /* the font joins after the first paint */
 const APPED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 const OWNER=APP.owner,SID='',GS='Google Sheets',FIRST=3,LAST=352;
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
@@ -508,31 +528,50 @@ const tabOf=iso=>{const[y,m]=iso.split('-').map(Number);return `${MONTHS[m-1]} $
 const okIso=s=>typeof s=='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&toIso(toSheet(s))==s;
 
 /* messages */
-const ERR={needs_reauth:'רענן את הדף.',server_not_connected:'אין חיבור לשרת. רענן את הדף.',selection_required:'אין חיבור לשרת. רענן את הדף.',not_granted:'לא ניתנה הרשאה. רענן את הדף ואשר כשתופיע הבקשה.',approval_required:'הפעולה לא אושרה, ולכן לא נכתב דבר. נסה שוב ואשר.',blocked_by_policy:'הגדרות הארגון חוסמות את הפעולה הזו.',rate_limited:'יותר מדי פניות כרגע. חכה דקה ונסה שוב.',session_expired:'רענן את הדף.',image_rejected:'לא הצלחתי לפתוח את התמונה. נסה JPG או PNG.',images_unavailable:'קריאת תמונות לא זמינה כאן. אפשר להזין ידנית.',sampling_disabled:'קריאת תמונות לא זמינה בחשבון הזה. אפשר להזין ידנית.',refused:'התמונה לא נקראה. נסה תמונה אחרת או הזן ידנית.',invalid_json:'הקריאה יצאה לא ברורה. נסה שוב או צלם מקרוב.',tool_error:'Google Sheets החזיר שגיאה'};
+const ERR={needs_reauth:'רענן את הדף.',server_not_connected:'אין חיבור לשרת. רענן את הדף.',selection_required:'אין חיבור לשרת. רענן את הדף.',not_granted:'לא ניתנה הרשאה. רענן את הדף ואשר כשתופיע הבקשה.',approval_required:'הפעולה לא אושרה, ולכן לא נכתב דבר. נסה שוב ואשר.',blocked_by_policy:'הגדרות הארגון חוסמות את הפעולה הזו.',rate_limited:'יותר מדי פניות כרגע. חכה דקה ונסה שוב.',session_expired:'רענן את הדף.',image_rejected:'לא הצלחתי לפתוח את התמונה. נסה JPG או PNG.',images_unavailable:'קריאת תמונות לא זמינה כאן. אפשר להזין ידנית.',sampling_disabled:'קריאת תמונות לא זמינה בחשבון הזה. אפשר להזין ידנית.',refused:'התמונה לא נקראה. נסה תמונה אחרת או הזן ידנית.',invalid_json:'הקריאה יצאה לא ברורה. נסה שוב או צלם מקרוב.',tool_error:'Google Sheets החזיר שגיאה',server_unavailable:'החיבור איטי או נפל. בדוק שיש אינטרנט ונסה שוב.',upstream_error:'החיבור נקטע. נסה שוב.'};
 const say=e=>e?.he||(e?.code=='tool_error'?`${ERR.tool_error}: ${S(e.message).slice(0,160)}`:ERR[e?.code])||'משהו השתבש בחיבור. נסה שוב.';
 const fail=he=>Object.assign(new Error(he),{he});
 function msg(text,bad,acts=[]){const d=el('div',null,{className:'msg'+(bad?' bad':'')});d.append(el('span',text));for(const a of acts)d.append(a);const x=el('button','סגור',{type:'button'});x.onclick=()=>d.remove();d.append(x);$('msgs').replaceChildren(d);d.scrollIntoView({block:'nearest'});if(!bad)setTimeout(()=>d.remove(),12e3)}
 const link=()=>el('span','');
 
 /* sheet */
-async function call(tool,input){if(!mcp)throw{code:'server_not_connected'};const r=await mcp.callTool(GS,tool,{spreadsheetId:SID,...input},{cache:false});let p=r.payload;if(typeof p=='string'){try{p=JSON.parse(p)}catch{}}return p?.content&&!Array.isArray(p.content)?p.content:p}
+/* a read has a deadline and gets one more try after a short break in the connection. A write is sent once and is never cut short; whoever sent it reads the sheet to see what happened */
+let alive=false;
+async function call(tool,input){if(!mcp)throw{code:'server_not_connected'};const read=tool.startsWith('get_');
+  for(let n=0;;n++){const c=read?new AbortController():null,t=c&&setTimeout(()=>c.abort(),alive?25e3:9e4);
+    try{const r=await mcp.callTool(GS,tool,{spreadsheetId:SID,...input},c?{cache:false,signal:c.signal}:{cache:false});alive=true;let p=r.payload;if(typeof p=='string'){try{p=JSON.parse(p)}catch{}}return p?.content&&!Array.isArray(p.content)?p.content:p}
+    catch(e){const late=!!c?.signal.aborted;if(!read)throw e;if(n||!(late?alive:e?.retryable))throw late?{code:'server_unavailable'}:e;await wait(Math.min(e?.retryAfterMs||0,15e3)||400+Math.random()*600)}
+    finally{clearTimeout(t)}}}
 const a1=(tab,r)=>`'${tab}'!${r}`;
 async function vals(tab,r){const p=await call('get_values',{range:a1(tab,r)});if(!p||typeof p!='object'||!('values'in p||'range'in p))throw fail('Google Sheets החזיר תשובה לא מוכרת. לא נכתב דבר.');return p.values||[]}
 const rec=(a,r)=>{const o={r};COLS.forEach((c,i)=>o[c]=S(a?.[i]));return o};
 const used=o=>COLS.slice(0,9).some(c=>o[c].trim());
-async function month(tab,fresh){if(!fresh&&cache[tab])return cache[tab];const v=await vals(tab,`A${FIRST}:J${LAST}`);return cache[tab]=v.map((a,i)=>rec(a,FIRST+i)).filter(used)}
-const per=t=>{const[m,y]=t.split(' ');return(2000+ +y)*100+MONTHS.indexOf(m)+1},order=()=>Object.keys(tabs).sort((a,b)=>per(a)-per(b));
+/* what was read is shared: two screens that ask for the same month wait for one call. An answer that left the sheet before a change was made is thrown away and read again */
+let flying={},ver={},era=0;const mark=k=>era+':'+(ver[k]||0);
+function shared(k,fresh,f){if(!fresh&&flying[k])return flying[k];if(fresh)ver[k]=(ver[k]||0)+1;const v=mark(k),p=(async()=>{const x=await f();return mark(k)==v?x():shared(k,false,f)})().finally(()=>{if(flying[k]==p)delete flying[k]});return flying[k]=p}
+const dropSums=()=>{sums={};cmp=null;for(const k in flying)if(k[0]=='~')delete flying[k];for(const t in tabs)ver['~'+t]=(ver['~'+t]||0)+1;ver['~~']=(ver['~~']||0)+1};
+const drop=tab=>{delete cache[tab];delete flying[tab];ver[tab]=(ver[tab]||0)+1;dropSums()},dropAll=()=>{cache={};sums={};cmp=null;flying={};era++;loaded=Date.now()};
+async function month(tab,fresh){if(!fresh&&cache[tab])return cache[tab];return shared(tab,fresh,async()=>{const v=(await vals(tab,`A${FIRST}:J${LAST}`)).map((a,i)=>rec(a,FIRST+i)).filter(used);return()=>cache[tab]=v})}
+/* many months at once. Months that have not started are normally empty, so one call asks about all of them, and only one that has something in it is read in full */
+async function loadMonths(ts,go=()=>true,tick){
+  const now=per(tabOf(today())),q=ts.filter(t=>!cache[t]),later=q.filter(t=>per(t)>now),first=later.length>1?q.filter(t=>per(t)<=now):q;
+  const empty=async()=>{if(later.length<2)return;try{const v=Object.fromEntries(later.map(t=>[t,mark(t)])),p=await call('get_spreadsheet',{ranges:later.map(t=>a1(t,`A${FIRST}:I${LAST}`)),fields:['sheets.properties.title','sheets.data.startRow','sheets.data.rowData.values.formattedValue']});
+    for(const x of p?.sheets||[]){const t=x.properties?.title,d=x.data;if(v[t]&&v[t]==mark(t)&&!cache[t]&&d?.length==1&&d[0].startRow==FIRST-1&&!(d[0].rowData||[]).some(r=>(r.values||[]).some(c=>S(c.formattedValue).trim())))cache[t]=[]}}catch(e){if(!['server_unavailable','upstream_error','response_too_large','tool_error','bad_request'].includes(e?.code))throw e}
+    first.push(...later.filter(t=>!cache[t]))};
+  const work=async()=>{for(let t;t=first.shift();){await month(t);if(!go())return;tick?.()}},pre=empty();
+  await Promise.all([pre,...[1,2,3,4].map(work)]);while(first.length&&go())await Promise.all([1,2,3,4].map(work))}
+const per=t=>{const[m,y]=t.split(' ');return(2000+ +y)*100+MONTHS.indexOf(m)+1};let ord=[],ordOf=null;const order=()=>{if(ordOf!=tabs){ordOf=tabs;ord=Object.keys(tabs).sort((a,b)=>per(a)-per(b))}return[...ord]};
 let M='',sums={},cmp=null,cutoff=202612;
 const N=x=>Number(S(x).replace(/[^\d.-]/g,''))||0;
 /* every total on screen is read from the sheet's own summary block (K3:O167), so it follows the sheet's counting rules */
-async function summary(t,fresh){if(!fresh&&sums[t])return sums[t];const v=await vals(t,'K3:O167'),g=(r,c)=>S(v[r-3]?.[c]).trim();
+async function summary(t,fresh){if(!fresh&&sums[t])return sums[t];return shared('~'+t,fresh,async()=>{const v=await vals(t,'K3:O167'),g=(r,c)=>S(v[r-3]?.[c]).trim();
   if(g(19,0)!='תואם'||!g(22,0).startsWith('סה')||g(46,0)!='מבצע הנסיעה'||!/מסירות|חשבוניות/.test(g(60,0)))throw fail(`מבנה הסיכומים בלשונית ${t} שונה ממה שהאפליקציה מכירה, ולכן לא מוצגים מספרים.`);
   const line=(r,n=1,o=2,p=4)=>({label:g(r,0),n:N(g(r,n)),o:N(g(r,o)),p:g(r,p)}),seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-  return sums[t]={tot:line(22),kind:[19,20,21].map(r=>line(r)),by:seq(47,56).map(r=>line(r,1,2,3)),brand:seq(4,13).map(r=>({label:g(r,0),n:N(g(r,1)),o:N(g(r+22,3)),p:g(r+22,4)})),
-    inv:/חשבוניות/.test(g(60,0)),del:N(g(60,4)),prev:N(g(61,4)),wait:N(g(62,4)),cancel:N(g(63,4)),warn:g(15,0),list:seq(68,167).filter(r=>g(r,0)||g(r,2)).map(r=>({name:g(r,0),num:g(r,1),date:g(r,2),tab:g(r,3),as:g(r,4)}))}}
-async function compare(){if(cmp)return cmp;const ts=order(),p=await call('get_spreadsheet',{ranges:ts.flatMap(t=>[a1(t,'K22:O22'),a1(t,'K60:O60')]),fields:['sheets.properties.title','sheets.data.startRow','sheets.data.rowData.values.formattedValue']});
+  const s={tot:line(22),kind:[19,20,21].map(r=>line(r)),by:seq(47,56).map(r=>line(r,1,2,3)),brand:seq(4,13).map(r=>({label:g(r,0),n:N(g(r,1)),o:N(g(r+22,3)),p:g(r+22,4)})),
+    inv:/חשבוניות/.test(g(60,0)),del:N(g(60,4)),prev:N(g(61,4)),wait:N(g(62,4)),cancel:N(g(63,4)),warn:g(15,0),list:seq(68,167).filter(r=>g(r,0)||g(r,2)).map(r=>({name:g(r,0),num:g(r,1),date:g(r,2),tab:g(r,3),as:g(r,4)}))};return()=>sums[t]=s})}
+async function compare(){if(cmp)return cmp;return shared('~~',false,async()=>{const ts=order(),p=await call('get_spreadsheet',{ranges:ts.flatMap(t=>[a1(t,'K22:O22'),a1(t,'K60:O60')]),fields:['sheets.properties.title','sheets.data.startRow','sheets.data.rowData.values.formattedValue']});
   const by=Object.fromEntries((p.sheets||[]).map(x=>[x.properties?.title,x.data||[]]));
-  return cmp=ts.map(t=>{const at=r=>(by[t]?.find(d=>(d.startRow||0)==r-1)?.rowData?.[0]?.values||[]).map(c=>S(c.formattedValue).trim()),a=at(22),b=at(60);if(!a[0]?.startsWith('סה')||!/מסירות|חשבוניות/.test(b[0]))throw fail(`לא הצלחתי לקרוא את הסיכום של ${t}.`);return{t,n:N(a[1]),o:N(a[2]),p:a[4],del:N(b[4]),inv:/חשבוניות/.test(b[0])}})}
+  const c=ts.map(t=>{const at=r=>(by[t]?.find(d=>(d.startRow||0)==r-1)?.rowData?.[0]?.values||[]).map(c=>S(c.formattedValue).trim()),a=at(22),b=at(60);if(!a[0]?.startsWith('סה')||!/מסירות|חשבוניות/.test(b[0]))throw fail(`לא הצלחתי לקרוא את הסיכום של ${t}.`);return{t,n:N(a[1]),o:N(a[2]),p:a[4],del:N(b[4]),inv:/חשבוניות/.test(b[0])}});return()=>cmp=c})}
 let win=0; /* first year of the sheet's 36-month sync window (הגדרות C3) */
 const isMonth=t=>/^\S+ \d\d$/.test(S(t))&&MONTHS.includes(t.split(' ')[0]);
 async function loadTabs(){const p=await call('get_spreadsheet',{fields:['sheets.properties.title','sheets.properties.sheetId','sheets.properties.index']}),a=(p.sheets||[]).map(x=>x.properties||{});
@@ -547,10 +586,12 @@ async function loadLists(){const L=await vals('רשימות','A2:P101'),col=i=>[
 const autoBy=notes=>raw.by.find(x=>notes.includes(x))||OWNER;
 async function connect(){
   mcp=await claude.use('mcp');if(!mcp)throw{code:'server_not_connected'};
-  await loadTabs();
-  await loadLists();
+  /* the very first visit asks for permission, one call at a time; later visits read everything together, the current month too */
+  let seen;try{seen=localStorage.getItem('seen')}catch{}const now=tabOf(today());if(!seen)await loadTabs();
+  const early=[month(now),summary(now)];for(const p of early)p.catch(()=>{});
+  const[c]=await Promise.all([vals('הגדרות','C3:C4'),loadLists(),seen&&loadTabs()]);try{localStorage.setItem('seen','1')}catch{}
   if(!lists.brand.length||!Object.keys(tabs).length)throw fail('לא מצאתי בגיליון את לשוניות החודשים או את לשונית הרשימות.');
-  const c=await vals('הגדרות','C3:C4');if(N(c[1]?.[0])>202000)cutoff=N(c[1][0]);win=N(c[0]?.[0]);
+  if(N(c[1]?.[0])>202000)cutoff=N(c[1][0]);win=N(c[0]?.[0]);
   ready=true;fill()}
 function fill(){
   const opt=(v,t)=>el('option',t??v,{value:v});
@@ -574,19 +615,20 @@ function rideDate(acts,unclear){
   const live=acts.filter(a=>isDrive(a)&&!/בוטל|נדח/.test(a.status)),opts=[...new Set((live.length?live:acts).map(a=>a.date).filter(Boolean))],one=opts[0];
   const why=!opts.length?'לא מצאתי בתמונה תאריך נסיעה.':!live.length?'אין בתמונה נסיעת מבחן פעילה.':opts.length>1?'יש בתמונה כמה תאריכי נסיעה.':unclear.includes('date')?'התאריך בתמונה לא נקרא בבירור.':daysAgo(one)<0?`הנסיעה בתמונה מתוכננת ל-${toSheet(one)}, תאריך שעוד לא הגיע.`:daysAgo(one)>4?`הנסיעה בתמונה היא מ-${toSheet(one)}, לפני ${daysAgo(one)} ימים.`:'';
   return why?{date:'',ask:{why,opts}}:{date:one}}
-async function read(files){
+const urls=new Set(),tidy=()=>{for(const u of urls)if(cur?.url!=u&&!queue.some(d=>d.url==u)){if($('img').src==u)$('img').removeAttribute('src');URL.revokeObjectURL(u);urls.delete(u)}};
+async function read(files){if(!$('reading').hidden)return;
   const pics=[...files].filter(f=>/^image\//.test(f.type));if(!pics.length)return msg('הקובץ שנבחר אינו תמונה.',1);
   if(!ready)return msg('האפליקציה עוד נטענת. נסה שוב בעוד רגע.',1);
   if(!sample)return msg('קריאת התמונות עוד נטענת. נסה שוב בעוד רגע, או הזן ידנית.',1);
   $('msgs').replaceChildren();$('start').hidden=true;$('reading').hidden=false;ctl=new AbortController();const bad=[];
-  for(let i=0;i<pics.length;i++){
-    $('readtxt').textContent=pics.length>1?`קורא תמונה ${i+1} מתוך ${pics.length}`:'קורא את התמונה בטלפון. בפעם הראשונה זה לוקח יותר זמן.';
+  const got=[],PAIR=1;let at=0,did=0,halt=false;const say1=()=>$('readtxt').textContent=pics.length>1?`קורא תמונות, ${did} מתוך ${pics.length} מוכנות`:'קורא את התמונה בטלפון. בפעם הראשונה זה לוקח יותר זמן.';say1();
+  const one=async()=>{for(let i;!halt&&(i=at++)<pics.length;did++,say1())
     try{const j=await sample.json({brands:lists.brand},{images:[pics[i]],signal:ctl.signal});
       const cs=Array.isArray(j?.customers)?j.customers.filter(c=>c&&(c.name||c.number||c.phone)):[];
-      if(!cs.length)bad.push(`תמונה ${i+1}: לא מצאתי בה פרטי לקוח.`);
-      const url=URL.createObjectURL(pics[i]);
-      for(const c of cs)queue.push(draft(c,url));
-    }catch(e){if(e?.code=='cancelled')break;bad.push((pics.length>1?`תמונה ${i+1}: `:'')+say(e));if(['not_granted','rate_limited','sampling_disabled','session_expired','images_unavailable'].includes(e?.code))break}}
+      if(!cs.length)bad.push(`${pics.length>1?`תמונה ${i+1}: `:''}לא מצאתי בתמונה פרטי לקוח.`);
+      if(cs.length){const url=URL.createObjectURL(pics[i]);urls.add(url);got[i]=cs.map(c=>draft(c,url))}
+    }catch(e){if(e?.code=='cancelled'){halt=true;break}bad.push((pics.length>1?`תמונה ${i+1}: `:'')+say(e));if(['not_granted','rate_limited','sampling_disabled','session_expired','images_unavailable'].includes(e?.code)){halt=true;break}}};
+  await Promise.all(Array.from({length:PAIR},one));queue.push(...got.flat().filter(Boolean));
   $('reading').hidden=true;$('start').hidden=false;$('file').value=$('cam').value='';
   if(bad.length)msg(bad.join(' '),1);
   if(queue.length&&!cur)next()}
@@ -642,7 +684,7 @@ function edit(tab,row,url,extra){
   if(extra){for(const k of['rep','kind','order','inv'])if(!v[k]&&extra[k])v[k]=extra[k];const a=splitTel(v.notes),b=splitTel(extra.notes);if(!a.text&&b.text||!a.tel&&b.tel)v.notes=joinTel(a.text||b.text,a.tel||b.tel)}
   open({mode:'edit',tab,row,url,acts:[],tel:'',unclear:[],v,base:{...row,date:toIso(row.date)}})}
 function next(){cur=null;const d=queue.shift();if(d)open(d);else show()}
-function show(){const e=!!cur;document.body.classList.toggle('form',e);$('editor').hidden=!e;$('v-add').hidden=e||view!='add';for(const t of['month','all','find','set'])$('v-'+t).hidden=e||view!=t;for(const t of['month','all','find','add','set'])$('t-'+t).setAttribute('aria-selected',view==t)}
+function show(){const e=!!cur;tidy();keepDraft();document.body.classList.toggle('form',e);$('editor').hidden=!e;$('v-add').hidden=e||view!='add';for(const t of['month','all','find','set'])$('v-'+t).hidden=e||view!=t;for(const t of['month','all','find','add','set'])$('t-'+t).setAttribute('aria-selected',view==t)}
 
 /* add months: copy the sheet's own template, set its period cells, check that the sheet picked it up */
 const keyTab=k=>`${MONTHS[k%100-1]} ${two(Math.floor(k/100)%100)}`,step=(k,n)=>{const i=Math.floor(k/100)*12+k%100-1+n;return Math.floor(i/12)*100+i%12+1};
@@ -666,7 +708,7 @@ async function addMonths(keys,shift,note){
   if(need!=now)req.push(put1(set.sheetId,2,2,{numberValue:need}));
   note('יוצר בגיליון');let err;try{await call('update_spreadsheet',{requests:req})}catch(e){err=e}
   if(err&&!['server_unavailable','upstream_error','cancelled'].includes(err.code))throw err;
-  sums={};cmp=null;if(need!=now)cache={};
+  dropSums();if(need!=now)dropAll();
   note('בודק שהחודש מסונכרן');
   try{await loadTabs()}catch{throw fail('לא הצלחתי לוודא שהחודש נוצר. רענן את הדף ובדוק לפני שתנסה שוב.')}
   if(keys.some(k=>tabs[keyTab(k)]==null))throw err?fail('היצירה לא הצליחה ולא נוצר דבר. נסה שוב.'):fail('החודש לא נמצא בגיליון אחרי היצירה. רענן את הדף ובדוק.');
@@ -697,23 +739,31 @@ const numCell=s=>/^[1-9]\d{0,14}$/.test(s)?Number(s):s;
 const cell=(k,v)=>k=='date'?toSheet(v):k=='num'?numCell(v):['name','rep','notes'].includes(k)?clean(v):v;
 function validInv(v){if(!v)return'';const i=toIso(v);if(i)return toSheet(i);if(lists.stat.includes(v))return v;throw fail('תאריך החשבונית צריך להיות בצורה 25.12.26, או אחד מהסטטוסים ברשימה.')}
 const same=(row,want)=>COLS.every((k,i)=>want[i]==null||S(row[k]).trim()==S(want[i]).trim());
+/* one round: the whole month as it is now, to check the row and to show, with the new totals beside it */
+async function reread(tab,r){if(view!='find')summary(M).catch(()=>{});return(await month(tab,true)).find(x=>x.r==r)||rec([],r)}
 async function put(tab,r,cells){ // null cells are left untouched
   const range=`A${r}:J${r}`;let err;
   try{await call('update_values',{range:a1(tab,range),values:[cells]})}catch(e){err=e}
-  delete cache[tab];sums={};cmp=null;
+  drop(tab);
   if(err&&!['server_unavailable','upstream_error','cancelled'].includes(err.code))throw err;
-  let back;try{back=rec((await vals(tab,range))[0],r)}catch{throw fail(`לא הצלחתי לוודא שהשורה נשמרה. בדוק ב${tab} לפני שתנסה שוב.`)}
+  let back;try{back=await reread(tab,r)}catch{throw fail(`לא הצלחתי לוודא שהשורה נשמרה. בדוק ב${tab} לפני שתנסה שוב.`)}
   if(!same(back,cells))throw err&&!used(back)?fail('השמירה לא הצליחה ולא נכתב דבר. נסה שוב.'):fail(`מה שנשמר ב${tab} לא זהה למה שאישרת. פתח את הלקוח ובדוק.`);
   return back}
 /* two people can pick the same free row: write, wait, look again, and move to the next row if someone else's customer is there now */
+async function settle(tab,r,cells){ // the second look, without holding the person up
+  await wait(1500);let back;try{back=rec((await vals(tab,`A${r}:J${r}`))[0],r)}catch{return}
+  const who=S(cells[1]||cells[2]).trim();if(same(back,cells)||!used(back)||[back.num,back.name].some(x=>x.trim()&&[cells[1],cells[2]].some(c=>S(c).trim()==x.trim())))return;
+  while(busy)await wait(200);busy=true;
+  try{const rows=await month(tab,true);if(rows.some(x=>same(x,cells)))return;const b=await addRow(tab,rows,cells);msg(`מישהו שמר באותו רגע באותה שורה, ולכן ${who} נרשם בשורה ${b.r} ב${tab}.`)}
+  catch(e){msg(`מישהו שמר באותו רגע באותה שורה, ו${who} לא נשמר ב${tab}. צריך להזין שוב. ${say(e)}`,1)}finally{busy=false;if(!cur)render()}}
 async function addRow(tab,rows,cells){
   const range=r=>`A${r}:J${r}`;
   for(let n=0;n<4;n++){
     const r=Math.max(FIRST-1,...rows.map(x=>x.r))+1;if(r>LAST)throw fail(`${tab} מלא, אפשר עד 350 לקוחות בחודש.`);let err;
     try{await call('update_values',{range:a1(tab,range(r)),values:[cells]})}catch(e){err=e}
-    delete cache[tab];sums={};cmp=null;if(err&&!['server_unavailable','upstream_error','cancelled'].includes(err.code))throw err;
-    let back;try{for(let i=0;i<1;i++){back=rec((await vals(tab,range(r)))[0],r);if(!same(back,cells))break}}catch{throw fail(`לא הצלחתי לוודא שהשורה נשמרה. בדוק ב${tab} לפני שתנסה שוב.`)}
-    if(same(back,cells))return back;
+    drop(tab);if(err&&!['server_unavailable','upstream_error','cancelled'].includes(err.code))throw err;
+    let back;try{back=await reread(tab,r)}catch{throw fail(`לא הצלחתי לוודא שהשורה נשמרה. בדוק ב${tab} לפני שתנסה שוב.`)}
+    if(same(back,cells)){return back}
     if(!used(back))throw fail(err?'השמירה לא הצליחה ולא נכתב דבר. נסה שוב.':`הלקוח לא נמצא אחרי השמירה. בדוק ב${tab} לפני שתנסה שוב.`);
     const me=S(cells[2]||cells[1]).trim();
     if(me&&[back.num,back.name].some(x=>x.trim()==me))throw fail(`מה שנשמר ב${tab} לא זהה למה שאישרת. פתח את הלקוח ובדוק.`);
@@ -727,7 +777,7 @@ async function save(){
     const to=ch.includes('date')?tabOf(v.date):d.tab;if(tabs[to]==null)throw fail(`האפליקציה שומרת לקוחות מ${order()[0]} ועד ${order().at(-1)}. בדוק את התאריך.`);
     if(ch.includes('inv'))v.inv=validInv(v.inv);
     const live=rec((await vals(d.tab,`A${d.row.r}:J${d.row.r}`))[0],d.row.r);
-    if(COLS.some(k=>live[k]!=d.row[k])){delete cache[d.tab];throw fail('הלקוח השתנה מאז שנפתח כאן. חזור לרשימה ופתח אותו שוב.')}
+    if(COLS.some(k=>live[k]!=d.row[k])){drop(d.tab);throw fail('הלקוח השתנה מאז שנפתח כאן. חזור לרשימה ופתח אותו שוב.')}
     if(to!=d.tab){await addRow(to,await month(to,true),COLS.map(k=>k=='by'&&(!v.by||v.by==autoBy(v.notes))?null:v[k]?cell(k,v[k]):''));await put(d.tab,d.row.r,COLS.map(()=>''));msg(`${v.name||v.num} עבר ל${to}.`);return after()}
     await put(d.tab,d.row.r,COLS.map(k=>ch.includes(k)?(v[k]?cell(k,v[k]):''):null));
     msg(`${v.name||v.num||'הלקוח'} עודכן.`,0,[link(d.tab,d.row.r)]);return after()}
@@ -740,7 +790,7 @@ async function save(){
   const b=el('button','ערוך',{type:'button'});b.onclick=async()=>{if(busy||cur&&cur.mode=='add'&&queue.length)return;try{const row=(await month(tab)).find(x=>x.r==r);if(cur)queue.unshift({...cur,v:get()});if(row)edit(tab,row)}catch(e){msg(say(e),1)}};
   msg(`${v.name||v.num} נשמר ב${tab}.`+(odd?` בעמודת המבצע כבר היה כתוב ${back.by.trim()}. בדוק אם זה נכון.`:''),odd,[link(tab,r),b]);after()}
 function after(){next();if(!cur)render()}
-$('f').onsubmit=async e=>{e.preventDefault();if(busy||!cur)return;busy=true;$('save').disabled=$('cancel').disabled=true;$('save').textContent='שומר';try{await save()}catch(x){msg(say(x),1);if(!x?.he)console.warn(x?.code,x?.message)}finally{busy=false;$('save').disabled=$('cancel').disabled=false;if(cur)check()}};
+$('f').onsubmit=async e=>{e.preventDefault();if(busy||!cur)return;busy=true;$('save').disabled=$('cancel').disabled=true;$('save').textContent='שומר';const slow=setTimeout(()=>{if(busy)$('save').textContent='עוד שומר, רגע'},7e3);try{await save()}catch(x){msg(say(x),1);if(!x?.he)console.warn(x?.code,x?.message)}finally{clearTimeout(slow);busy=false;$('save').disabled=$('cancel').disabled=false;if(cur)check()}};
 
 /* month view */
 let yr='',picking=false,sub='sum',dim='brand',flt=null,ost='all',data=null,fopen=false,fshown=40,met='p',year='';
@@ -748,11 +798,11 @@ const DIMS={brand:'מותג',kind:'סיווג',by:'מבצע',rep:'נציג'},ord
 const btn=(t,on,f)=>{const b=el('button',t,{type:'button'});b.setAttribute('aria-pressed',!!on);b.onclick=f;return b};
 function stat(r){const h=r.inv.trim();return h=='בוטל'?'cancel':lists.stat.includes(h)?'wait':h?'done':/בוטל/.test(r.notes)?'note':'open'}
 const STAT={open:'פתוחה',wait:'ממתינה',done:'יש תאריך',cancel:'בוטלה',note:'כתוב "בוטל" בהערות'};
-function invText(r){const i=toIso(r.inv),k=stat(r);return k!='done'?STAT[k]:`${i&&per(tabOf(i))<cutoff?'מסירה':i?'חשבונית':'תאריך'} ${r.inv.trim()}`}
+function invText(r){const q=S(r.inv).trim().match(/^חודש (\d{1,2})\.(\d\d)$/),i=toIso(r.inv)||(q?`20${q[2]}-${two(q[1])}-01`:''),k=stat(r);return k!='done'?STAT[k]:`${i&&per(tabOf(i))<cutoff?'מסירה':i?'חשבונית':'תאריך'} ${r.inv.trim()}`}
 const TESTS={noKind:r=>r.brand&&!r.kind,noRep:r=>r.brand&&!r.rep,noBrand:r=>!r.brand,open:r=>ordered(r)&&stat(r)=='open',note:r=>ordered(r)&&stat(r)=='note'};
 function dups(rows){const m={};for(const r of rows)if(r.num.trim())(m[[r.num.trim(),r.brand,r.date.trim()]]??=[]).push(r);return new Set(Object.values(m).filter(a=>a.length>1).flat())}
 let run=0;
-async function render(){if(!ready||cur)return;show();if(view=='month')return monthView();if(view=='all')return allView();if(view=='find'){fresh();return findView(true)}if(view=='set')return setView()}
+async function render(){if(!ready||cur)return;show();if(view=='month')return monthView();if(view=='all')return allView();if(view=='find')return stale()?soft():findView(true);if(view=='set')return setView()}
 const HOME=APPED?'האפליקציה כבר במסך הבית.':/android/i.test(navigator.userAgent)?'לוחצים על שלוש הנקודות בדפדפן ובוחרים "הוספה למסך הבית". מאז נכנסים מהסמל, בלי לחפש את ההודעה.':'לוחצים על כפתור השיתוף בדפדפן (באייפון חדש הוא בתוך שלוש הנקודות) ובוחרים "הוספה למסך הבית". מאז נכנסים מהסמל, בלי לחפש את ההודעה.';
 async function monthView(){
   const t=M,n=++run;const yo=x=>String(per(x)).slice(0,4),pickM=x=>{M=x;yr='';flt=null;shown=40;monthView()},ty=yr||yo(t),ad=btn('+ חודש',0,()=>openAdd());ad.id='addb';ad.hidden=true;
@@ -767,7 +817,7 @@ async function monthView(){
   const first=!rows.length&&!T.n&&!s.del&&t==tabOf(today());$('hello').hidden=!first;$('kpi').hidden=first;if(first){$('mbody').hidden=true;$('hello').replaceChildren(el('h2','היי'),el('p',`עוד אין לקוחות ב${t}. מצלמים את מסך הלקוח, והפרטים מתמלאים לבד.`),btn('הוספת לקוח',0,()=>go('add')),btn('יש לי כבר קובץ, ייבוא מאקסל או Google Sheets',0,()=>{go('set');scrollTo(0,0)}),...(APPED?[]:[el('p','שיהיה תמיד בהישג יד',{style:'font-weight:600'}),el('p',HOME)]),el('p','הלקוחות נשמרים רק בטלפון הזה. אף אחד אחר לא רואה אותם.',{className:'soft'}));$('hello').children[2].className='go'}
   const pi=order().indexOf(t)-1,pt=order()[pi];
   $('kpi').replaceChildren(...[['sum',T.p,'המרה',T.n?`${T.o} מתוך ${T.n} לקוחות הזמינו`:'אין עדיין לקוחות בחודש הזה'],['cust',T.n,'לקוחות',`${s.kind[0].n} תואמים, ${s.kind[1].n} מזדמנים`],['ord',T.o,'הזמנות',`${rows.filter(TESTS.open).length} פתוחות`],['inv',s.del,dl,s.del?`${s.prev} מנסיעות קודמות`:'עוד לא נרשמו']].map(([k,v,l,m])=>{const b=btn(null,sub==k,()=>{sub=k;flt=null;shown=40;monthView()});b.id='k-'+k;b.append(el('span',l),el('b',v),el('small',m));if(k=='sum'){const i=el('i'),u=el('u');u.style.width=Math.min(100,N(T.p))+'%';i.append(u);b.append(i)}return b}));
-  $('s-sum').hidden=sub!='sum';$('s-rows').hidden=sub=='sum';if(sub=='sum')sumView();else rowsView()}
+  $('s-sum').hidden=sub!='sum';$('s-rows').hidden=sub=='sum';if(sub=='sum')sumView();else rowsView();}
 function bar(label,p,right,f){const b=el('button',null,{type:'button',className:'bar'}),i=el('i'),u=el('u'),a=el('span',label),v=el('span');u.style.width=Math.min(100,p)+'%';i.append(u);v.append(...right);b.append(a,v,i);if(f)b.onclick=f;return b}
 /* drivers beyond the sheet's 8 slots are one "other" line there; name them here from the rows */
 function drivers(s,rows){const o=s.by.at(-1),m={};if(!o?.n)return s.by;for(const r of rows)if(r.brand.trim()&&!s.by.some(b=>b.label==r.by.trim())){const l=r.by.trim()||'ללא מבצע',x=m[l]??={label:l,n:0,o:0,none:!r.by.trim()};x.n++;if(ordered(r))x.o++}
@@ -809,7 +859,7 @@ async function allView(){const n=++run;if(!cmp)$('cfind').textContent='טוען 
 const words=x=>S(x).toLowerCase().replace(/["'״׳`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').filter(Boolean),nameKey=x=>words(x).sort().join(' ');
 const numKey=x=>{let d=S(x).replace(/\D/g,'');if(/^972\d{8,9}$/.test(d))d='0'+d.slice(3);return/^5\d{8}$/.test(d)?'0'+d:d};
 const rideKey=x=>toIso(x.r.date)||`${Math.floor(per(x.t)/100)}-${two(per(x.t)%100)}-00`;
-const allRides=()=>order().flatMap(t=>(cache[t]||[]).map(r=>({t,r})));
+let ridesOf=[],rides=[];const allRides=()=>{const k=order().map(t=>cache[t]);if(k.length!=ridesOf.length||k.some((x,i)=>x!=ridesOf[i])){ridesOf=k;rides=order().flatMap(t=>(cache[t]||[]).map(r=>({t,r})))}return rides};
 /* a ride written with a phone only joins the customer number that phone belongs to, if it belongs to exactly one */
 function people(all){const m=new Map(),own=new Map();for(const x of all){const n=numKey(x.r.num),t=telOf(x.r);if(n&&t&&n!=t){if(!own.has(t))own.set(t,new Set());own.get(t).add(n)}}
   for(const x of all){const t=telOf(x.r),n0=numKey(x.r.num)||t,o=own.get(n0),n=o?.size==1?[...o][0]:n0,nk=nameKey(x.r.name);if(!n&&!nk)continue;const k=n?'#'+n:'~'+nk;if(!m.has(k))m.set(k,{k,num:n,rides:[],names:new Map(),tels:new Set()});const g=m.get(k);g.rides.push(x);if(t)g.tels.add(t);if(n0!=n)g.tels.add(n0);if(nk)g.names.set(nk,x.r.name.trim())}
@@ -817,7 +867,8 @@ function people(all){const m=new Map(),own=new Map();for(const x of all){const n
     const seen={};for(const x of g.rides){const k=[x.r.brand.trim(),x.r.date.trim()]+'';if(x.r.date.trim())(seen[k]??=[]).push(x)}g.twice=new Set(Object.values(seen).filter(a=>a.length>1).flat())}
   return L}
 /* customers whose name or number matches, each followed by others with exactly the same full name */
-function findPeople(q,all){const L=people(all),w=words(q),d=numKey(q),num=/^[\d\s+()-]+$/.test(q)&&d.length>1,has=(g,d)=>g.num.includes(d)||[...g.tels].some(t=>t.includes(d)),ok=g=>num?has(g,d):w.length>0&&g.rides.some(x=>{const h=words(x.r.name);return w.every(t=>h.some(y=>y.includes(t))||/^\d{3,}$/.test(t)&&has(g,numKey(t)))});
+let groups=null,groupsOf=null;const grouped=all=>{if(groupsOf!=all){groups=people(all);groupsOf=all;for(const g of groups)g.w=[...new Set(g.rides.map(x=>x.r.name))].map(words)}for(const g of groups)g.like=g.twins=undefined;return groups};
+function findPeople(q,all){const L=grouped(all),w=words(q),d=numKey(q),num=/^[\d\s+()-]+$/.test(q)&&d.length>1,has=(g,d)=>g.num.includes(d)||[...g.tels].some(t=>t.includes(d)),ok=g=>num?has(g,d):w.length>0&&g.w.some(h=>w.every(t=>h.some(y=>y.includes(t))||/^\d{3,}$/.test(t)&&has(g,numKey(t))));
   const hits=L.filter(ok).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:0),by=new Map();for(const g of L)for(const n of g.names.keys())if(n.includes(' ')){if(!by.has(n))by.set(n,[]);by.get(n).push(g)}
   const out=[],put=new Set();for(const g of hits){if(put.has(g))continue;put.add(g);out.push(g);g.twins=[...new Set([...g.names.keys()].flatMap(n=>by.get(n)||[]))].filter(x=>x!=g);for(const t of g.twins)if(!put.has(t)){put.add(t);t.like=g;out.push(t)}}
   return out}
@@ -827,10 +878,10 @@ function person(g,open){
   h.append(el('b',g.name),c,el('span',[g.num||'בלי מספר לקוח',...[...g.tels].filter(t=>t!=g.num).map(t=>`טלפון ${t}`),g.also.length?`רשום גם בשם ${g.also.join(', ')}`:''].filter(Boolean).join(' · '),{className:'soft'}));
   const more=[g.rides.length>g.days&&(g.days==1?'בתאריך אחד':`ב-${g.days} תאריכים שונים`),g.twice.size&&'יש שורות שנראות כפולות'].filter(Boolean).join(', ');if(more)h.append(el('span',more,{className:'soft'}));
   if(g.like)h.append(el('span',`אותו שם${g.num?', מספר אחר':', בלי מספר'}. לא בטוח שזה אותו לקוח, ולכן נספר בנפרד`,{className:'tag open'}));
-  const u=el('ul');u.append(...g.rides.map(x=>item(x.r,x.t,y=>edit(x.t,x.r,undefined,y),[x.r.brand||'בלי מותג',g.twice.has(x)?'(אולי כפול)':''].filter(Boolean).join(' '))));d.append(h,u);return d}
+  const u=el('ul'),fillU=()=>u.childElementCount||u.append(...g.rides.map(x=>item(x.r,x.t,y=>edit(x.t,x.r,undefined,y),[x.r.brand||'בלי מותג',g.twice.has(x)?'(אולי כפול)':''].filter(Boolean).join(' '))));if(open)fillU();else h.onclick=fillU;d.ontoggle=()=>{if(d.open)fillU()};d.append(h,u);return d}
 let filling=null;const prefill=()=>filling??=(async()=>{const m=order().filter(t=>!cache[t]);if(m.length>1)try{const p=await call('get_months',{tabs:m});for(const t of m)if(p[t]&&!cache[t])cache[t]=p[t].map((a,i)=>rec(a,FIRST+i)).filter(used)}catch{}})().finally(()=>filling=null);
 async function findView(load){if(load===true&&order().some(t=>!cache[t])){$('fcount').textContent='טוען את כל הנסיעות';await prefill();if(view!='find'||cur)return}const ts=order(),miss=ts.filter(t=>!cache[t]);$('fopen').setAttribute('aria-pressed',fopen);$('fnote').hidden=!fopen;
-  if(load===true&&miss.length){const n=++run;let done=ts.length-miss.length;const work=async()=>{for(let t;t=miss.shift();){await month(t);if(n!=run)return;done++;if(!$('fq').value.trim()&&!fopen)$('fcount').textContent=`טוען את כל הנסיעות: ${done} מתוך ${ts.length} חודשים`}};if(fopen||$('fq').value.trim())findView();try{await Promise.all([work(),work(),work(),work()])}catch(e){if(n!=run)return;run++;$('fcount').textContent='לא כל החודשים נטענו';return msg(say(e),1,[btn('נסה שוב',0,()=>{$('msgs').replaceChildren();findView(true)})])}if(n!=run)return}
+  if(load===true&&miss.length){const n=++run;if(fopen||$('fq').value.trim())findView();try{await loadMonths(ts,()=>n==run,()=>{if(!$('fq').value.trim()&&!fopen)$('fcount').textContent=`טוען את כל הנסיעות: ${ts.filter(t=>cache[t]).length} מתוך ${ts.length} חודשים`})}catch(e){if(n!=run)return;run++;$('fcount').textContent='לא כל החודשים נטענו';return msg(say(e),1,[btn('נסה שוב',0,()=>{$('msgs').replaceChildren();findView(true)})])}if(n!=run)return}
   const q=$('fq').value.trim(),part=ts.some(t=>!cache[t]),all=allRides(),P=$('people'),O=$('fother');P.replaceChildren();O.hidden=true;$('frows').replaceChildren();$('fmore').hidden=true;
   if(!q&&!fopen){if(!part)$('fcount').textContent=`${all.length} נסיעות, מ${ts[0]} ועד היום`;return}
   const rows=(f)=>{$('fmore').hidden=f.length<=fshown;$('frows').replaceChildren(...f.slice(0,fshown).map(x=>item(x.r,x.t,y=>edit(x.t,x.r,undefined,y))))};
@@ -846,8 +897,18 @@ async function findView(load){if(load===true&&order().some(t=>!cache[t])){$('fco
 /* settings: lists live in the sheet. A name that appears in any row is only hidden from choosing, so past totals never move */
 const SETS=[['brand','מותגים','מותג חדש'],['rep','נציגי מכירות','שם הנציג'],['by','צוות הנסיעות','שם איש הצוות']];
 let act=null,setBusy='';
-function fresh(){if(Date.now()-loaded>18e4){cache={};sums={};cmp=null;loaded=Date.now()}}
-async function everyRow(){fresh();await prefill();const q=order().filter(t=>!cache[t]),w=async()=>{for(let t;t=q.shift();)await month(t)};await Promise.all([w(),w(),w()]);return order().flatMap(t=>cache[t])}
+const stale=()=>Date.now()-loaded>18e4;function fresh(){if(stale())dropAll()}
+/* the old numbers stay on screen, and can be used, until the new ones are in */
+let softRun=0;
+async function soft(){
+  const n=++softRun,was=loaded,v=view,t=M,R=$('refresh'),now=per(tabOf(today()));loaded=Date.now();R.textContent='מעדכן';R.disabled=true;
+  try{if(v=='month'&&cache[t]&&sums[t]){await Promise.all([month(t,true),summary(t,true)]);if(n!=softRun)return;for(const x in cache)if(x!=t)delete cache[x];for(const x in sums)if(x!=t)delete sums[x];cmp=null}
+    else if(v=='find'&&order().every(x=>cache[x])){findView();const q=order().filter(x=>per(x)<=now||cache[x].length);await Promise.all([1,2,3,4].map(async()=>{for(let x;x=q.shift();)await month(x,true)}));if(n!=softRun)return;dropSums()}
+    else dropAll();
+    if(!cur&&view==v)await render()}
+  catch(e){if(n==softRun){loaded=was;if(!cur)msg('לא הצלחתי לעדכן, ומוצגים הנתונים הקודמים. '+say(e),1)}}
+  finally{if(n==softRun){R.textContent='רענן';R.disabled=false}}}
+async function everyRow(){fresh();await prefill();await loadMonths(order());return order().flatMap(t=>cache[t]||[])}
 async function setCol(c,old,now){ // rewrites one list column, closed up, after checking nobody changed it meanwhile
   const top=c.max+1,rd=async()=>{const v=await vals('רשימות',`${c.col}2:${c.col}${top}`);return v.map(r=>S(r[0]).trim()).filter(Boolean)},eq=(a,b)=>a.length==b.length&&a.every((x,i)=>x==b[i]);
   if(!eq([...new Set(await rd())],old)){await loadLists();fill();throw fail('הרשימה השתנתה בינתיים. היא נטענה מחדש, נסה שוב.')}
@@ -856,7 +917,7 @@ async function setCol(c,old,now){ // rewrites one list column, closed up, after 
   let err;try{await call('update_values',{range:a1('רשימות',`${c.col}2:${c.col}${top}`),values:Array.from({length:c.max},(_,i)=>[now[i]??''])})}catch(e){err=e}
   if(err&&!['server_unavailable','upstream_error','cancelled'].includes(err.code))throw err;
   if(!eq(await rd(),now))throw fail('לא הצלחתי לוודא שהרשימה נשמרה. נסה שוב.');
-  sums={};cmp=null;await loadLists();fill()}
+  dropSums();await loadLists();fill()}
 const hidC=k=>({col:SET[k].hid,max:60}),nm=x=>x.replace(/["'״׳\s-]/g,'');
 async function addName(k,v){
   v=clean(S(v)).replace(/\s+/g,' ');if(v.length<2||v.length>30)throw fail('השם צריך להיות באורך 2 עד 30 תווים.');
@@ -893,12 +954,12 @@ const draftName={};
 
 /* events */
 const park=()=>{if(cur){if(cur.mode=='add')queue.unshift({...cur,v:get()});cur=null}};
-const go=t=>{if(busy)return;park();view=t;show();if(t=='add'){if(queue.length)next()}else render()};
+const go=t=>{if(busy)return;if(t=='add')OCR.warm();park();view=t;show();if(t=='add'){if(queue.length)next()}else render()};
 $('mopen').onclick=()=>{picking=!picking;yr='';if(ready)monthView()};
 let typ=0; /* the bar returns only after the tap that left the field has landed */
 addEventListener('focusin',e=>{if(matchMedia('(pointer:coarse)').matches&&e.target.matches?.('input:not([type=checkbox],[type=file]),textarea,[contenteditable]')){clearTimeout(typ);document.body.classList.add('typing')}});addEventListener('focusout',()=>{clearTimeout(typ);typ=setTimeout(()=>document.body.classList.remove('typing'),350)});
 /* others may have added customers while the phone was away */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!cur&&!setBusy&&Date.now()-loaded>18e4){fresh();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!cur&&!setBusy&&stale())soft()});
 $('t-add').onclick=()=>go('add');for(const t of['month','all','find','set'])$('t-'+t).onclick=()=>go(t);
 $('file').onchange=$('cam').onchange=e=>read(e.target.files);$('stop').onclick=()=>ctl?.abort();
 $('manual').onclick=()=>ready?open(blank()):msg('האפליקציה עוד נטענת. נסה שוב בעוד רגע.',1);
@@ -907,8 +968,8 @@ $('del').onclick=async()=>{const d=cur;if(busy||d?.mode!='edit')return;if(!d.del
   busy=true;try{await put(d.tab,d.row.r,COLS.map(()=>''));msg(`${d.row.name||d.row.num||'הלקוח'} נמחק.`);busy=false;after()}catch(e){msg(say(e),1)}finally{busy=false}};
 $('zoom').onclick=()=>$('pic').classList.toggle('big');
 $('f').addEventListener('input',e=>{if(cur){const k={name:'name',num:'number',tel:'phone',brand:'brand'}[e.target.id];if(k)cur.unclear=cur.unclear.filter(x=>x!=k)}check()});
-$('gofind').onclick=()=>{fopen=false;go('find');$('fq').focus();$('fq').select()};$('refresh').onclick=()=>{delete cache[M];sums={};cmp=null;render()};$('more').onclick=()=>{shown+=60;rowsView()};
-$('unflt').onclick=()=>{flt=null;rowsView()};$('fq').oninput=()=>{fshown=40;findView()};$('fopen').onclick=()=>{fopen=!fopen;fshown=40;findView()};$('fmore').onclick=()=>{fshown+=60;findView()};
+$('gofind').onclick=()=>{fopen=false;go('find');$('fq').focus();$('fq').select()};$('refresh').onclick=soft;$('more').onclick=()=>{shown+=60;rowsView()};
+$('unflt').onclick=()=>{flt=null;rowsView()};let fqT=0;$('fq').oninput=()=>{fshown=40;clearTimeout(fqT);fqT=setTimeout(()=>{if(view=='find'&&!cur)findView()},90)};$('fopen').onclick=()=>{fopen=!fopen;fshown=40;findView()};$('fmore').onclick=()=>{fshown+=60;findView()};
 $('invtoday').onclick=()=>{$('inv').value=toSheet(today());check()};
 const dz=$('drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');read(e.dataTransfer.files)};
 /* paste: a page cannot read the clipboard from a button, so the area above takes the phone's own Paste command */
@@ -982,7 +1043,7 @@ async function reportPdf(R,title,label){
   const text=(s,x,yy,z,w=400,color=INK,max=1e4,align='right')=>{s=S(s).replace(/\s+/g,' ');g.fillStyle=color;g.textAlign=align;let k=z;font(k,w);while(g.measureText(s).width>max&&k>z*.72)font(--k,w);if(g.measureText(s).width>max){while(s&&g.measureText(s+'…').width>max)s=s.slice(0,-1);s+='…'}g.fillText(s,x,yy)};
   const COL=[['',60],['date',200],['לקוח',370],['מספר לקוח',210],['מותג',210],['נציג',210],['חודש הנסיעה',0]];COL.at(-1)[1]=W-COL.reduce((a,x)=>a+x[1],0);
   const start=()=>{g.direction='rtl';g.textBaseline='middle';g.fillStyle='#fff';g.fillRect(0,0,PW,PH);y=PM};
-  const close=async()=>{text(`${title}, ${label}`,right,PH-64,22,400,SOFT);text(`עמוד ${pages.length+1}`,PM,PH-64,22,400,SOFT,400,'left');pages.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.88)))};
+  const close=async()=>{text(`${title}, ${label}`,right,PH-64,22,400,SOFT);text(`עמוד ${pages.length+1}`,PM,PH-64,22,400,SOFT,400,'left');const u=c.toDataURL("image/jpeg",.88);pages.push(u.length>99?new Blob([Uint8Array.from(atob(u.slice(23)),x=>x.charCodeAt(0))],{type:"image/jpeg"}):null);await wait(0)};
   const heads=inv=>{g.fillStyle='#e8f5fd';g.fillRect(PM,y,W,H);let x=right;for(const[h,w]of COL){if(h)text(h=='date'?`תאריך ${DEAL(inv)[0]}`:h,x-10,y+H/2,23,500,SOFT,w-16);x-=w}y+=H};
   const month1=(m,more)=>{text(m.t+(more?' (המשך)':''),right,y+30,36,600);text(more?'':howMany(m.del,m.inv)+(m.prev?`, ${m.prev} מנסיעות קודמות`:''),PM,y+30,25,500,SOFT,900,'left');y+=68;heads(m.inv)};
   start();
@@ -1033,28 +1094,34 @@ function openPdf(kind){
 $('pdfgo').onclick=()=>openPdf('month');$('pdfyr').onclick=()=>openPdf('year');$('pdfx').onclick=()=>$('pdf').close();$('pdf').onclose=()=>pdfRun++;
 
 /* start; keep an unsent draft across a page update */
+/* the phone may close the page while the person is in another app: a form that was not saved is kept on this device for two days, and only until it is saved or cancelled */
+const DK='draft',hasText=d=>['name','num','notes'].some(k=>S(d.v[k]).trim())||!!S(d.v.tel).trim(),unsent=()=>[...(cur?.mode=='add'?[{...cur,v:get()}]:[]),...queue].map(({url,...d})=>d);
+let draftOn=false;
+function keepDraft(){if(!draftOn)return;try{const q=unsent().filter(hasText);if(q.length)localStorage.setItem(DK,JSON.stringify({at:Date.now(),q}));else localStorage.removeItem(DK)}catch{}}
+const lastDraft=()=>{try{const d=JSON.parse(localStorage.getItem(DK)||'null');return d&&Date.now()-d.at<1728e5&&Array.isArray(d.q)?d.q.filter(x=>x?.mode=='add'&&x.v&&Array.isArray(x.acts)&&Array.isArray(x.unclear)):[]}catch{return[]}};
+addEventListener('pagehide',keepDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepDraft()});
 async function boot(saved){
   show();
   if(!window.claude?.use)return msg('הדף לא נטען כמו שצריך. רענן.',1);
   claude.use('sample').then(async s=>{if(!s)return;const l=await s.limits().catch(()=>null);if(l?.images)sample=s});
   if(saved?.talk?.length&&!talk.length){talk=saved.talk;drawChat()}
-  try{await connect();queue=(saved?.queue||[]).map(d=>({...d,url:undefined}));if(queue.length)next();else render()}
+  try{await connect();const old=saved?.queue?.length?[]:lastDraft();queue=(old.length?old:saved?.queue||[]).map(d=>({...d,url:undefined}));draftOn=true;if(queue.length)next();else render();if(old.length)msg('הטופס שלא נשמר עדיין כאן. אפשר להמשיך, או ללחוץ ביטול.')}
   catch(e){const b=el('button','נסה שוב',{type:'button'});b.onclick=()=>{$('msgs').replaceChildren();boot(saved)};msg(say(e),1,[b])}}
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({queue:[...(cur?.mode=='add'?[{...cur,v:get()}]:[]),...queue].map(({url,...d})=>d),talk:talk.map(({role,text})=>({role,text}))}));
+hot?.snapshot?.(()=>({queue:unsent(),talk:talk.map(({role,text})=>({role,text}))}));
 if(IOS&&!APPED){$('inst').hidden=false;document.body.classList.add('gate')} /* Safari may erase a site's data after a week without use, and the home screen app does not share Safari's data, so nothing is entered before it is installed */
-else{boot();OCR.warm();navigator.storage?.persist?.().catch(()=>{})}
+else{boot();OCR.later();navigator.storage?.persist?.().catch(()=>{})}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(view=='set'&&ready&&!cur)setView()});
 /* a new version is picked up when the app comes back to the screen and nothing is being typed */
-async function newer(){try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v&&v!=APP.version&&!cur&&!queue.length&&!busy&&!ctl_()&&sessionStorage.tried!=v){sessionStorage.tried=v;location.reload()}}catch{}}
-const ctl_=()=>!$('reading').hidden;document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});newer();
+async function newer(){try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v&&v!=APP.version&&calm()&&sessionStorage.tried!=v){sessionStorage.tried=v;const r=await fetch('./',{cache:'reload'}),t=await r.clone().text();if(r.ok&&t.includes('id="t-month"'))await(await caches.open('app-2')).put('./',r);if(calm())location.reload();else delete sessionStorage.tried}}catch{}}
+const calm=()=>!cur&&!queue.length&&!busy&&!adding&&!setBusy&&$('reading').hidden&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea,select');document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});newer();
 /* backup */
 async function backup(){try{const b=await STORE.file();if(!b.n)return msg('עוד אין לקוחות לגבות.',1);const name=`gibuy-lakohot-${toSheet(today())}.txt`,f=new File([b.text],name,{type:'text/plain'});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e?.name=='AbortError')return;throw e}}else{const a=el('a',null,{href:URL.createObjectURL(f),download:name});document.body.append(a);a.click();a.remove()}
   await STORE.done(b.saved);$('bk').hidden=true;msg(`קובץ הגיבוי מוכן, ${b.n} לקוחות.`);if(view=='set'&&!cur)setView()}catch(e){msg(e?.he||'הגיבוי לא הצליח. נסה שוב.',1)}}
 async function restore(file){try{if(!file)return;if(file.size>2e7)throw{he:'הקובץ גדול מדי ואינו גיבוי של האפליקציה.'};const d=STORE.check(await file.text()),n=STORE.count(d),was=STORE.count(await STORE.read());
-  const go=async()=>{try{await STORE.restore(d);cache={};sums={};cmp=null;await connect();M=tabOf(today());view='month';render();msg(`${n} לקוחות שוחזרו.`)}catch(e){msg(say(e),1)}};
+  const go=async()=>{try{await STORE.restore(d);dropAll();await connect();M=tabOf(today());view='month';render();msg(`${n} לקוחות שוחזרו.`)}catch(e){msg(say(e),1)}};
   if(!was)return go();msg(`בקובץ יש ${n} לקוחות. השחזור יחליף את ${was} הלקוחות שכאן עכשיו.`,1,[btn('שחזר והחלף',0,go)])}catch(e){msg(e?.he||'לא הצלחתי לקרוא את הקובץ.',1)}finally{$('bkfile').value=''}}
 /* import screens: 1 what was found in the file, 2 what will be saved. Nothing is written before the last button */
 let imp=null;
@@ -1104,7 +1171,7 @@ async function impReview(){const b=impBuild(),db=await STORE.read().catch(()=>nu
   const f=el('div',null,{className:'row foot2'}),go=btn(rows.length?`ייבא ${nCust(rows.length)}`:'אין מה לייבא',0,async()=>{go.disabled=true;go.textContent='שומר';try{const nb=[...new Set(rows.map(e=>e.row[3]).filter(x=>x&&!raw.brand.includes(x)))],r=await IMP.commit(cand,rows.length,{file:imp.file,newBrands:nb});await impAfter();const mo=Object.keys(M).length,last=IMP.tabOf(Math.max(...Object.keys(M).map(Number)));impClose();M_(last);msg(`${nCust(r.n)} יובאו ל${mo==1?last:`-${mo} חודשים`}.`,0,[btn('בטל את הייבוא',0,impUndo)])}catch(e){go.disabled=false;go.textContent='נסה שוב';$('impc').prepend(impP(say(e),'msg bad'));$('impc').scrollTop=0}});go.className='go';go.disabled=!rows.length;
   f.append(go,btn('חזרה',0,()=>impFound()));A.push(f);$('imph').textContent='לפני ששומרים';impShow(...A)}
 const M_=t=>{M=tabs[t]!=null?t:tabOf(today());yr='';flt=null;sub='sum';view='month';show();render()};
-async function impAfter(){cache={};sums={};cmp=null;year='';await connect()}
+async function impAfter(){dropAll();year='';await connect()}
 function impClose(){imp=null;for(const k in impSec)delete impSec[k];if($('imp').open)$('imp').close()}
 async function impUndo(){if(busy||cur)return;busy=true;try{const r=await IMP.undo();await impAfter();msg(`הייבוא בוטל, ${r.n==1?'לקוח אחד הוסר':r.n+' לקוחות הוסרו'}.`+(r.kept?(r.kept==1?' לקוח אחד שעודכן אחרי הייבוא נשאר.':` ${r.kept} לקוחות שעודכנו אחרי הייבוא נשארו.`):''),r.kept>0);if(tabs[M]==null)M=tabOf(today());render()}catch(e){msg(say(e),1)}finally{busy=false}}
 $('impgo').onclick=()=>$('impfile').click();$('impfile').onchange=e=>impOpen(e.target.files[0]);$('impx').onclick=impClose;$('imp').addEventListener('cancel',()=>{imp=null});
