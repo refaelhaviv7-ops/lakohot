@@ -127,7 +127,7 @@ li b{font-weight:500}
 #dealc .mp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:10px;margin-bottom:10px}#dealc .dfill{display:grid;gap:6px}#dealc .foot2{position:sticky;bottom:-16px;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 @media(min-width:760px){#work.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#pic img{max-height:560px}}
 </style>
-<script>const APP={owner:'אני',version:'8'};</script></head><body>
+<script>const APP={owner:'אני',version:'9'};</script></head><body>
 <header><h1>מעקב לקוחות ומסירות</h1><button id="t-chat" type="button" hidden>עוזר AI</button></header>
 <main>
 <section id="inst" hidden><h2>עוד צעד אחד, פעם אחת</h2><p>מוסיפים את האפליקציה למסך הבית, ומשם הלקוחות נשמרים בטלפון שלך.</p>
@@ -321,8 +321,11 @@ const NO={code:'tool_error',he:'הטלפון לא מאפשר לשמור כאן �
 let conn=null;const open=()=>conn??=new Promise((ok,no)=>{let q;try{q=indexedDB.open('lakohot',1)}catch{return no(NO)}q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(NO);q.onsuccess=()=>{const d=q.result;d.onclose=()=>conn=null;d.onversionchange=()=>{d.close();conn=null};ok(d)}}).catch(e=>{conn=null;throw e});
 let snapP=null,snapAt=0;const snap=()=>{if(snapP&&Date.now()-snapAt<1500&&Date.now()>=snapAt)return snapP;snapAt=Date.now();const p=snapP=tx().then(db=>{KEEP.set(db,new Map());return db});p.catch(()=>{if(snapP==p)snapP=null});return p};
 async function tx(f){if(f){snapP=null;try{return await tx0(f)}finally{snapP=null}}return tx0()}
-async function tx0(f){for(let i=0;;i++){const d=await open();let t;try{t=d.transaction('kv',f?'readwrite':'readonly',f?{durability:'strict'}:undefined)}catch(e){conn=null;if(i)throw FULL;continue} /* iOS drops the connection when the app sleeps */
-  return new Promise((ok,no)=>{const s=t.objectStore('kv'),g=s.get('db');let out,bad;g.onsuccess=()=>{let db=g.result||empty();if(db.v>V){bad=NEWER;return void t.abort()}if(!f)return void(out=db);try{out=f(db,s);s.put(out.db||db,'db')}catch(e){bad=e;t.abort()}};t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(bad||FULL)})}}
+/* the phone can also cut a transaction in the middle. Nothing of it is kept then, so it is safe to do it once more */
+async function tx0(f){for(let i=0;;i++){try{return await tx1(f)}catch(e){if(e!=CUTOFF)throw e;conn=null;if(i)throw f?FULL:NOREAD}}}
+const CUTOFF={},NOREAD={code:'tool_error',he:'הטלפון לא הצליח לקרוא את הנתונים. הם לא נמחקו. סגור את האפליקציה ופתח שוב.'};
+async function tx1(f){for(let i=0;;i++){const d=await open();let t;try{t=d.transaction('kv',f?'readwrite':'readonly',f?{durability:'strict'}:undefined)}catch(e){conn=null;if(i)throw FULL;continue} /* iOS drops the connection when the app sleeps */
+  return new Promise((ok,no)=>{const s=t.objectStore('kv'),g=s.get('db');let out,bad;g.onsuccess=()=>{let db=g.result||empty();if(db.v>V){bad=NEWER;return void t.abort()}if(!f)return void(out=db);try{out=f(db,s);s.put(out.db||db,'db')}catch(e){bad=e;t.abort()}};t.oncomplete=()=>ok(out);t.onabort=()=>no(bad||(t.error?.name=='QuotaExceededError'?FULL:CUTOFF))})}}
 
 /* ---------- the calls the app makes ---------- */
 const bad=he=>{throw{code:'tool_error',he}};
@@ -589,12 +592,12 @@ function msg(text,bad,acts=[]){const d=el('div',null,{className:'msg'+(bad?' bad
 const link=()=>el('span','');
 
 /* sheet */
-/* a read has a deadline and gets one more try after a short break in the connection. A write is sent once and is never cut short; whoever sent it reads the sheet to see what happened */
-let alive=false;
-async function call(tool,input){if(!mcp)throw{code:'server_not_connected'};const read=tool.startsWith('get_');
-  for(let n=0;;n++){const c=read?new AbortController():null,t=c&&setTimeout(()=>c.abort(),alive?25e3:9e4);
-    try{const r=await mcp.callTool(GS,tool,{spreadsheetId:SID,...input},c?{cache:false,signal:c.signal}:{cache:false});alive=true;let p=r.payload;if(typeof p=='string'){try{p=JSON.parse(p)}catch{}}return p?.content&&!Array.isArray(p.content)?p.content:p}
-    catch(e){const late=!!c?.signal.aborted;if(!read)throw e;if(n||!(late?alive:e?.retryable))throw late?{code:'server_unavailable'}:e;await wait(Math.min(e?.retryAfterMs||0,15e3)||400+Math.random()*600)}
+/* a read has a deadline and gets one more try after a short break in the connection. A write is sent once; if no answer comes in time it may or may not have landed, so whoever sent it reads the sheet to see what happened */
+let alive=false,wrote=false,linking=null;const link1=()=>linking??=claude.use('mcp').then(m=>{if(!m)linking=null;return m},()=>linking=null);
+async function call(tool,input){if(!mcp&&!(mcp=await linking))throw{code:'server_not_connected'};const read=tool.startsWith('get_');
+  for(let n=0;;n++){const c=new AbortController();let t;const end=new Promise((_,no)=>t=setTimeout(()=>{c.abort();no({code:'server_unavailable'})},read?alive?25e3:9e4:wrote?45e3:15e4));
+    try{const r=await Promise.race([mcp.callTool(GS,tool,{spreadsheetId:SID,...input},read?{cache:false,signal:c.signal}:{cache:false}),end]);alive=true;if(!read)wrote=true;let p=r.payload;if(typeof p=='string'){try{p=JSON.parse(p)}catch{}}return p?.content&&!Array.isArray(p.content)?p.content:p}
+    catch(e){const late=c.signal.aborted;if(!read)throw e;if(n||!(late?alive:e?.retryable))throw late?{code:'server_unavailable'}:e;await wait(Math.min(e?.retryAfterMs||0,15e3)||400+Math.random()*600)}
     finally{clearTimeout(t)}}}
 const a1=(tab,r)=>`'${tab}'!${r}`;
 async function vals(tab,r){const p=await call('get_values',{range:a1(tab,r)});if(!p||typeof p!='object'||!('values'in p||'range'in p))throw fail('Google Sheets החזיר תשובה לא מוכרת. לא נכתב דבר.');return p.values||[]}
@@ -626,7 +629,7 @@ async function summary(t,fresh){if(!fresh&&sums[t])return sums[t];return shared(
 async function compare(){if(cmp)return cmp;return shared('~~',false,async()=>{const ts=order(),p=await call('get_spreadsheet',{ranges:ts.flatMap(t=>[a1(t,'K22:O22'),a1(t,'K60:O60')]),fields:['sheets.properties.title','sheets.data.startRow','sheets.data.rowData.values.formattedValue']});
   const by=Object.fromEntries((p.sheets||[]).map(x=>[x.properties?.title,x.data||[]]));
   const c=ts.map(t=>{const at=r=>(by[t]?.find(d=>(d.startRow||0)==r-1)?.rowData?.[0]?.values||[]).map(c=>S(c.formattedValue).trim()),a=at(22),b=at(60);if(!a[0]?.startsWith('סה')||!/מסירות|חשבוניות/.test(b[0]))throw fail(`לא הצלחתי לקרוא את הסיכום של ${t}.`);return{t,n:N(a[1]),o:N(a[2]),p:a[4],del:N(b[4]),inv:/חשבוניות/.test(b[0])}});return()=>cmp=c})}
-let win=0; /* first year of the sheet's 36-month sync window (הגדרות C3) */
+let down=null,win=0; /* first year of the sheet's 36-month sync window (הגדרות C3) */
 const isMonth=t=>/^\S+ \d\d$/.test(S(t))&&MONTHS.includes(t.split(' ')[0]);
 async function loadTabs(){const p=await call('get_spreadsheet',{fields:['sheets.properties.title','sheets.properties.sheetId','sheets.properties.index']}),a=(p.sheets||[]).map(x=>x.properties||{});
   tabs=Object.fromEntries(a.filter(x=>isMonth(x.title)).map(x=>[x.title,x.sheetId??0]));return a}
@@ -639,7 +642,7 @@ async function loadLists(){const L=await vals('רשימות','A2:P101'),col=i=>[
   lists={brand:vis('brand',raw.brand),kind:col(1),order:col(2),stat:col(5),rep:vis('rep',col(6)),by:vis('by',[...new Set([...col(10),...extra])])}}
 const autoBy=notes=>raw.by.find(x=>notes.includes(x))||OWNER;
 async function connect(){
-  mcp=await claude.use('mcp');if(!mcp)throw{code:'server_not_connected'};
+  mcp=await link1();if(!mcp)throw{code:'server_not_connected'};
   /* the very first visit asks for permission, one call at a time; later visits read everything together, the current month too */
   let seen;try{seen=localStorage.getItem('seen')}catch{}const now=tabOf(today());if(!seen)await loadTabs();
   const early=[month(now),summary(now)];for(const p of early)p.catch(()=>{});
@@ -647,13 +650,20 @@ async function connect(){
   if(!lists.brand.length||!Object.keys(tabs).length)throw fail('לא מצאתי בגיליון את לשוניות החודשים או את לשונית הרשימות.');
   if(N(c[1]?.[0])>202000)cutoff=N(c[1][0]);win=N(c[0]?.[0]);
   ready=true;fill()}
+/* the current month as it was on the last visit, kept on this device only. It is shown while the sheet is being read and never counts as an answer from it: saving, searching and reports always read the sheet */
+const LK='';let old=null;
+function keepLast(){if(!LK)return;try{const t=tabOf(today());if(cache[t]&&sums[t]&&mcp)localStorage.setItem(LK,JSON.stringify({v:1,at:Date.now(),t,tabs,lists,raw,hidden,extra,cutoff,win,rows:cache[t],s:sums[t]}))}catch{}}
+function useLast(){if(!LK)return;try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d?.v!=1||d.t!=tabOf(today())||!(Date.now()-d.at<6048e5)||!d.s?.tot||!Array.isArray(d.rows)||!d.lists?.brand?.length||d.tabs?.[d.t]==null)return;({tabs,lists,raw,hidden,extra,cutoff,win}=d);old=d;ready=true;fill();return true}catch{}}
+let filled='';
 function fill(){
+  const is=JSON.stringify(lists);if(cur&&filled==is)return;filled=is;const br=$('brand').value,wh=$('by').value;
   const opt=(v,t)=>el('option',t??v,{value:v});
   $('brand').replaceChildren(opt('','בחר'),...lists.brand.map(v=>opt(v)));
   $('by').replaceChildren(opt('','אוטומטי'),...lists.by.map(v=>opt(v)));
   $('reps').replaceChildren(...lists.rep.map(v=>opt(v)));$('stats').replaceChildren(...lists.stat.map(v=>opt(v)));
   if(!M||tabs[M]==null){const now=tabOf(today()),k=order();M=tabs[now]!=null?now:k.at(-1)}
-  for(const n of['kind','order'])$(n).replaceChildren(...lists[n].map(v=>{const b=el('button',v.replace(/[✅❌]\s*/gu,''),{type:'button'});b.dataset.v=v;b.onclick=()=>{seg[n]=seg[n]==v?'':v;paint()};return b}))}
+  for(const n of['kind','order'])$(n).replaceChildren(...lists[n].map(v=>{const b=el('button',v.replace(/[✅❌]\s*/gu,''),{type:'button'});b.dataset.v=v;b.onclick=()=>{seg[n]=seg[n]==v?'':v;paint()};return b}));
+  if(cur){pick('brand',br);pick('by',wh);paint()}}
 const paint=()=>{for(const n of['kind','order'])for(const b of $(n).children)b.setAttribute('aria-pressed',b.dataset.v==seg[n])};
 
 /* photo reading */
@@ -817,11 +827,15 @@ async function put(tab,r,cells){ // null cells are left untouched
   return back}
 /* two people can pick the same free row: write, wait, look again, and move to the next row if someone else's customer is there now */
 async function settle(tab,r,cells){ // the second look, without holding the person up
+  const note=JSON.stringify({at:Date.now(),tab,cells});try{localStorage.setItem('look',note)}catch{}
   await wait(1500);let back;try{back=rec((await vals(tab,`A${r}:J${r}`))[0],r)}catch{return}
+  try{if(localStorage.getItem('look')==note)localStorage.removeItem('look')}catch{}
   const who=S(cells[1]||cells[2]).trim();if(same(back,cells)||!used(back)||[back.num,back.name].some(x=>x.trim()&&[cells[1],cells[2]].some(c=>S(c).trim()==x.trim())))return;
   while(busy)await wait(200);busy=true;
   try{const rows=await month(tab,true);if(rows.some(x=>same(x,cells)))return;const b=await addRow(tab,rows,cells);msg(`מישהו שמר באותו רגע באותה שורה, ולכן ${who} נרשם בשורה ${b.r} ב${tab}.`)}
   catch(e){msg(`מישהו שמר באותו רגע באותה שורה, ו${who} לא נשמר ב${tab}. צריך להזין שוב. ${say(e)}`,1)}finally{busy=false;if(!cur)render()}}
+async function lookBack(){let d;try{d=JSON.parse(localStorage.getItem('look')||'null');localStorage.removeItem('look')}catch{}if(!d?.cells||tabs[d.tab]==null||!(Date.now()-d.at<36e5))return;
+  const has=x=>[x.num,x.name].some(y=>y.trim()&&[d.cells[1],d.cells[2]].some(c=>S(c).trim()==y.trim()));try{if(!(await month(d.tab)).some(has))msg(`${S(d.cells[1]||d.cells[2])} לא נמצא ב${d.tab}, אולי כי מישהו שמר באותה שורה. בדוק אם צריך להזין שוב.`,1)}catch{}}
 async function addRow(tab,rows,cells){
   const range=r=>`A${r}:J${r}`;
   for(let n=0;n<4;n++){
@@ -875,15 +889,17 @@ async function monthView(){
   $('yrs').replaceChildren(...[...new Set(order().map(yo))].map(y=>btn(y,y==ty,()=>{yr=y;monthView()})),ad);
   $('months').replaceChildren(...order().filter(x=>yo(x)==ty).map(x=>Object.assign(btn(x.split(' ')[0],x==t,()=>{picking=false;pickM(x)}),{ariaLabel:x})));
   const O=order(),at=O.indexOf(t);$('mname').textContent=t;$('pdfgo').lastElementChild.textContent=`דוח PDF של ה${dealWord([per(t)])}`;$('mpick').hidden=!picking;$('mopen').setAttribute('aria-expanded',picking);for(const[id,d]of[['mprev',-1],['mnext',1]]){$(id).disabled=!O[at+d];$(id).onclick=()=>pickM(O[at+d])}
-  if(!(cache[t]&&sums[t])){$('hello').hidden=true;$('kpi').hidden=false;$('wait').hidden=false;$('mbody').hidden=true;$('kpi').replaceChildren()}
-  try{const[rows,s]=await Promise.all([month(t),summary(t)]);if(n!=run)return;data={t,rows,s,dup:dups(rows)}}catch(e){if(n!=run)return;$('wait').hidden=true;const b=btn('נסה שוב',0,()=>{$('msgs').replaceChildren();render()});return msg(say(e),1,[b])}
-  $('wait').hidden=true;$('mbody').hidden=false;bkState();const{s,rows}=data,T=s.tot,dl=s.inv?'חשבוניות':'מסירות';
+  const was=old?.t==t&&!(cache[t]&&sums[t]);if(was)drawMonth({t,rows:old.rows,s:old.s,dup:dups(old.rows)});
+  if(!was&&!(cache[t]&&sums[t])){$('hello').hidden=true;$('kpi').hidden=false;$('wait').hidden=false;$('mbody').hidden=true;$('kpi').replaceChildren()}
+  try{const[rows,s]=await Promise.all([month(t),summary(t)]);if(n!=run)return;if(old?.t==t)old=null;drawMonth({t,rows,s,dup:dups(rows)});}catch(e){if(n!=run)return;$('wait').hidden=true;if(was)return;const b=btn('נסה שוב',0,()=>{$('msgs').replaceChildren();render()});return msg(say(e),1,[b])}}
+function drawMonth(d){
+  data=d;$('wait').hidden=true;$('mbody').hidden=false;bkState();const{s,rows,t}=data,T=s.tot,dl=s.inv?'חשבוניות':'מסירות';
   const bn=rows.filter(r=>r.brand.trim()).length,bo=rows.filter(ordered).length,off=bn!=T.n||bo!=T.o;
   $('chk').hidden=!off&&!s.warn;$('chk').textContent=[off&&`בפירוט יש ${bn} לקוחות ו-${bo} הזמנות, ובסיכום ${T.n} ו-${T.o}. לחץ על רענן.`,s.warn].filter(Boolean).join(' ');
   const first=!rows.length&&!T.n&&!s.del&&t==tabOf(today());$('hello').hidden=!first;$('kpi').hidden=first;if(first){$('mbody').hidden=true;$('hello').replaceChildren(el('h2','היי'),el('p',`עוד אין לקוחות ב${t}. מצלמים את מסך הלקוח, והפרטים מתמלאים לבד.`),btn('הוספת לקוח',0,()=>go('add')),btn('יש לי כבר קובץ, ייבוא מאקסל או Google Sheets',0,()=>{go('set');scrollTo(0,0)}),...(APPED?[]:[el('p','שיהיה תמיד בהישג יד',{style:'font-weight:600'}),el('p',HOME)]),el('p','הלקוחות נשמרים רק בטלפון הזה. אף אחד אחר לא רואה אותם.',{className:'soft'}));$('hello').children[2].className='go'}
   const pi=order().indexOf(t)-1,pt=order()[pi];
   $('kpi').replaceChildren(...[['sum',T.p,'המרה',T.n?`${T.o} מתוך ${T.n} לקוחות הזמינו`:'אין עדיין לקוחות בחודש הזה'],['cust',T.n,'לקוחות',`${s.kind[0].n} תואמים, ${s.kind[1].n} מזדמנים`],['ord',T.o,'הזמנות',`${rows.filter(TESTS.open).length} פתוחות`],['inv',s.del,dl,s.del?`${s.prev} מנסיעות קודמות`:'עוד לא נרשמו']].map(([k,v,l,m])=>{const b=btn(null,sub==k,()=>{sub=k;flt=null;shown=40;monthView()});b.id='k-'+k;b.append(el('span',l),el('b',v),el('small',m));if(k=='sum'){const i=el('i'),u=el('u');u.style.width=Math.min(100,N(T.p))+'%';i.append(u);b.append(i)}return b}));
-  $('s-sum').hidden=sub!='sum';$('s-rows').hidden=sub=='sum';if(sub=='sum')sumView();else rowsView();}
+  $('s-sum').hidden=sub!='sum';$('s-rows').hidden=sub=='sum';if(sub=='sum')sumView();else rowsView()}
 function bar(label,p,right,f){const b=el('button',null,{type:'button',className:'bar'}),i=el('i'),u=el('u'),a=el('span',label),v=el('span');u.style.width=Math.min(100,p)+'%';i.append(u);v.append(...right);b.append(a,v,i);if(f)b.onclick=f;return b}
 /* drivers beyond the sheet's 8 slots are one "other" line there; name them here from the rows */
 function drivers(s,rows){const o=s.by.at(-1),m={};if(!o?.n)return s.by;for(const r of rows)if(r.brand.trim()&&!s.by.some(b=>b.label==r.by.trim())){const l=r.by.trim()||'ללא מבצע',x=m[l]??={label:l,n:0,o:0,none:!r.by.trim()};x.n++;if(ordered(r))x.o++}
@@ -949,7 +965,7 @@ let filling=null;const prefill=()=>filling??=(async()=>{const m=order().filter(t
 async function findView(load){if(load===true&&order().some(t=>!cache[t])){$('fcount').textContent='טוען את כל הנסיעות';await prefill();if(view!='find'||cur)return}const ts=order(),miss=ts.filter(t=>!cache[t]);$('fopen').setAttribute('aria-pressed',fopen);$('fnote').hidden=!fopen;
   if(load===true&&miss.length){const n=++run;if(fopen||$('fq').value.trim())findView();try{await loadMonths(ts,()=>n==run,()=>{if(!$('fq').value.trim()&&!fopen)$('fcount').textContent=`טוען את כל הנסיעות: ${ts.filter(t=>cache[t]).length} מתוך ${ts.length} חודשים`})}catch(e){if(n!=run)return;run++;$('fcount').textContent='לא כל החודשים נטענו';return msg(say(e),1,[btn('נסה שוב',0,()=>{$('msgs').replaceChildren();findView(true)})])}if(n!=run)return}
   const q=$('fq').value.trim(),part=ts.some(t=>!cache[t]),all=allRides(),P=$('people'),O=$('fother');P.replaceChildren();O.hidden=true;$('frows').replaceChildren();$('fmore').hidden=true;
-  if(!q&&!fopen){if(!part)$('fcount').textContent=`${all.length} נסיעות, מ${ts[0]} ועד היום`;return}
+  if(!q&&!fopen){if(!part)setTimeout(()=>{if(view=='find'&&!cur&&groupsOf!=all)grouped(all)},250);if(!part)$('fcount').textContent=`${all.length} נסיעות, מ${ts[0]} ועד היום`;return}
   const rows=(f)=>{$('fmore').hidden=f.length<=fshown;$('frows').replaceChildren(...f.slice(0,fshown).map(x=>item(x.r,x.t,y=>edit(x.t,x.r,undefined,y))))};
   /* a count is shown only once every month is in */
   if(part){$('fcount').textContent='עוד טוען את כל הנסיעות';P.append(el('p','התוצאות יופיעו כשכל החודשים ייטענו, כדי שמספר הנסיעות יהיה מלא.',{className:'soft'}));return}
@@ -1020,12 +1036,13 @@ const draftName={};
 
 /* events */
 const park=()=>{if(cur){if(cur.mode=='add')queue.unshift({...cur,v:get()});cur=null}};
+const edited=d=>d?.mode=='edit'&&(v=>COLS.some(k=>v[k]!=S(d.base[k]).trim()))(get());
 const go=t=>{if(busy)return;if(t=='add')OCR.warm();park();view=t;show();if(t=='add'){if(queue.length)next()}else render()};
 $('mopen').onclick=()=>{picking=!picking;yr='';if(ready)monthView()};
 let typ=0; /* the bar returns only after the tap that left the field has landed */
 addEventListener('focusin',e=>{if(matchMedia('(pointer:coarse)').matches&&e.target.matches?.('input:not([type=checkbox],[type=file]),textarea,[contenteditable]')){clearTimeout(typ);document.body.classList.add('typing')}});addEventListener('focusout',()=>{clearTimeout(typ);typ=setTimeout(()=>document.body.classList.remove('typing'),350)});
 /* others may have added customers while the phone was away */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!cur&&!setBusy&&stale())soft()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return keepLast();if(down)return down();if(ready&&!cur&&!setBusy&&stale())soft()});addEventListener('online',()=>down?.());addEventListener('pagehide',keepLast);
 $('t-add').onclick=()=>go('add');for(const t of['month','all','find','set'])$('t-'+t).onclick=()=>go(t);
 $('file').onchange=$('cam').onchange=e=>read(e.target.files);$('stop').onclick=()=>ctl?.abort();
 $('manual').onclick=()=>ready?open(blank()):msg('האפליקציה עוד נטענת. נסה שוב בעוד רגע.',1);
@@ -1210,18 +1227,23 @@ return{parts,plan,read,real,MN}})();
 /* ---------- end of dates ---------- */
 /* start; keep an unsent draft across a page update */
 /* the phone may close the page while the person is in another app: a form that was not saved is kept on this device for two days, and only until it is saved or cancelled */
-const DK='draft',hasText=d=>['name','num','notes'].some(k=>S(d.v[k]).trim())||!!S(d.v.tel).trim(),unsent=()=>[...(cur?.mode=='add'?[{...cur,v:get()}]:[]),...queue].map(({url,...d})=>d);
+const DK='draft',hasText=d=>['name','num','notes'].some(k=>S(d.v[k]).trim())||!!S(d.v.tel).trim(),unsent=()=>[...(cur?.mode=='add'||edited(cur)?[{...cur,v:get()}]:[]),...queue].map(({url,...d})=>d);
 let draftOn=false;
-function keepDraft(){if(!draftOn)return;try{const q=unsent().filter(hasText);if(q.length)localStorage.setItem(DK,JSON.stringify({at:Date.now(),q}));else localStorage.removeItem(DK)}catch{}}
-const lastDraft=()=>{try{const d=JSON.parse(localStorage.getItem(DK)||'null');return d&&Date.now()-d.at<1728e5&&Array.isArray(d.q)?d.q.filter(x=>x?.mode=='add'&&x.v&&Array.isArray(x.acts)&&Array.isArray(x.unclear)):[]}catch{return[]}};
+function keepDraft(){if(!draftOn)return;try{const q=unsent().filter(d=>d.mode=='edit'||hasText(d));if(q.length)localStorage.setItem(DK,JSON.stringify({at:Date.now(),q}));else localStorage.removeItem(DK)}catch{}}
+const lastDraft=()=>{try{const d=JSON.parse(localStorage.getItem(DK)||'null');return d&&Date.now()-d.at<1728e5&&Array.isArray(d.q)?d.q.filter(x=>(x?.mode=='add'||x?.mode=='edit'&&x.row&&x.base&&tabs[x.tab]!=null)&&x.v&&Array.isArray(x.acts)&&Array.isArray(x.unclear)):[]}catch{return[]}};
 addEventListener('pagehide',keepDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepDraft()});
 async function boot(saved){
   show();
   if(!window.claude?.use)return msg('הדף לא נטען כמו שצריך. רענן.',1);
   claude.use('sample').then(async s=>{if(!s)return;const l=await s.limits().catch(()=>null);if(l?.images)sample=s});
   if(saved?.talk?.length&&!talk.length){talk=saved.talk;drawChat()}
-  try{await connect();const old=saved?.queue?.length?[]:lastDraft();queue=(old.length?old:saved?.queue||[]).map(d=>({...d,url:undefined}));draftOn=true;if(queue.length)next();else render();if(old.length)msg('הטופס שלא נשמר עדיין כאן. אפשר להמשיך, או ללחוץ ביטול.')}
-  catch(e){const b=el('button','נסה שוב',{type:'button'});b.onclick=()=>{$('msgs').replaceChildren();boot(saved)};msg(say(e),1,[b])}}
+  const first=()=>{const old=saved?.queue?.length?[]:lastDraft();queue=(old.length?old:saved?.queue||[]).map(d=>({...d,url:undefined}));draftOn=true;if(queue.length)next();else render();if(old.length)msg('הטופס שלא נשמר עדיין כאן. אפשר להמשיך, או ללחוץ ביטול.')};
+  const R=$('refresh'),start=async()=>{down=null;const seen=ready;R.textContent='מעדכן';R.disabled=true;
+    try{const c=connect();if(seen&&!draftOn)first();await c;if(!draftOn)first();else if(!cur)await render();if(old){await Promise.all([month(old.t),summary(old.t)]);old=null}keepLast();lookBack()}
+    catch(e){if(['not_granted','server_not_connected'].includes(e?.code))try{localStorage.removeItem(LK)}catch{}
+      down=()=>{$('msgs').replaceChildren();start()};msg((old?`מוצגים הנתונים מ-${new Date(old.at).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}. `:'')+say(e),1,[btn('נסה שוב',0,()=>down?.())])}
+    finally{R.textContent='רענן';R.disabled=false}};
+  if(!ready)useLast();return start()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({queue:unsent(),talk:talk.map(({role,text})=>({role,text}))}));
 if(IOS&&!APPED){$('inst').hidden=false;document.body.classList.add('gate')} /* Safari may erase a site's data after a week without use, and the home screen app does not share Safari's data, so nothing is entered before it is installed */
